@@ -1,5 +1,8 @@
 # Troubleshooting Guide
 
+> Archived legacy troubleshooting page. The root `TROUBLESHOOTING.md` is the
+> canonical active guide.
+
 This guide helps resolve common issues when using the Lane LaTeX Template LaTeX template.
 
 ## Table of Contents
