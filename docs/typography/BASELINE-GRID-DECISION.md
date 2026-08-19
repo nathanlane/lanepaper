@@ -2,8 +2,8 @@
 
 **Date:** 2026-08-11
 **Status:** Decided
-**Evidence:** the historical adopter defect report (finding 1),
-the historical baseline-grid research brief
+**Evidence:** adopter defect report (finding 1) and decision brief (both
+archived in git history under `notes/`)
 
 ## Decision
 
