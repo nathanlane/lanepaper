@@ -139,5 +139,17 @@ Always prefer **clarity**, **minimalism**, and **reversibility**.
 
 ---
 
+## Agent skills
+
+### Issue tracker
+
+Issues and specs live in GitHub Issues on `nathanlane/lanepaper` (managed via `gh`; PRs are not a triage surface). See `docs/agents/issue-tracker.md`.
+
+### Domain docs
+
+Single-context layout (`GLOSSARY.md` and `docs/adr/` at the repo root). See `docs/agents/domain.md`.
+
+---
+
 © 2025-2026 Nathan Lane. `lanepaper/` is LPPL 1.3c; all other original
 repository files are MIT. See `LICENSE` and `licenses/LICENSE-MIT.txt`.
