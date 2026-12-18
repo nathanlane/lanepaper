@@ -10,7 +10,7 @@ docs/adr/0004-baseline-grid-is-a-spacing-quantum.md.
 
 import re
 
-from test_option_contracts import assert_compiles, compile_latex
+from tex_helpers import assert_compiles, compile_latex
 
 
 def measure(tmp_path, name, probes, preamble_option=""):
@@ -45,7 +45,7 @@ def pt(value):
 def test_measured_baseline_and_body_size(tmp_path):
     # #85 made the quantum private, so this no longer reads the register
     # directly. The 13.2pt value is still pinned, through the spacing it
-    # produces: \jot below is 6.6pt + a quarter quantum, and \footnotesep is
+    # produces: \jot below is three quarters of a quantum, and \footnotesep is
     # a quarter quantum.
     values = measure(
         tmp_path,
@@ -74,7 +74,7 @@ def test_measured_paragraph_defaults_remain_stable(tmp_path):
 
 def test_measured_jot_is_9pt9(tmp_path):
     values = measure(tmp_path, "measure-jot", [("JOT", r"\the\jot")])
-    # 6.6pt base + an unconditional quarter-quantum AtBeginDocument addition.
+    # 0.75 * 13.2pt (9.9pt) set directly at package load.
     assert abs(pt(values["JOT"]) - 9.9) < 0.01
 
 

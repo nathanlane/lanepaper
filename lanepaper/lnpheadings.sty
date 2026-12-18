@@ -99,10 +99,8 @@
   {\thesection}
   {1em}
   {}  % No optical compensation - achieve alignment through leading
-\titlespacing*{\section}
-  {0pt}
-  {1.5\lnp@gridunit plus 0.25\lnp@gridunit minus 0.25\lnp@gridunit}  % 1.5 units ±0.25 (reduced from 2)
-  {1\lnp@gridunit plus 0.125\lnp@gridunit minus 0pt}    % 1 unit +0.125/-0 (unchanged)
+%% FIX (#109): duplicate \titlespacing*{\section} removed; \moderatesections
+%% (DEFAULT SECTION SPACING below) sets the identical value.
 
 % Subsections: Bold with midnight blue
 % OPTIMIZED: 19.8pt leading (1.5 quanta) for perfect alignment
@@ -151,7 +149,7 @@
 
 % Alternative: Bold small caps paragraph with restrained tracking
 % For users who prefer small caps but need strong contrast
-\newcommand{\paragraphsc}{
+\newcommand{\paragraphsc}{%
   \titleformat{\paragraph}[runin]
     %% FIX (#29): \scshape selects the sole +50 tracking rule. Ordinary bold
     %% headings remain untracked; no size- or weight-specific table is needed.

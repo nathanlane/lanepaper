@@ -1,39 +1,9 @@
-import os
 import re
 import subprocess
-import textwrap
 
 import pytest
-from pathlib import Path
 
-
-ROOT = Path(__file__).resolve().parents[1]
-
-
-def compile_latex(tmp_path, name, source):
-    tex_file = tmp_path / f"{name}.tex"
-    tex_file.write_text(textwrap.dedent(source), encoding="utf-8")
-    env = os.environ.copy()
-    env["TEXINPUTS"] = (
-        f".:{ROOT / 'lanepaper'}:"
-        f"{env.get('TEXINPUTS', '')}"
-    )
-    result = subprocess.run(
-        ["pdflatex", "-interaction=nonstopmode", "-halt-on-error", tex_file.name],
-        cwd=tmp_path,
-        env=env,
-        capture_output=True,
-        text=True,
-        timeout=120,
-    )
-    log_text = (tmp_path / f"{name}.log").read_text(
-        encoding="utf-8", errors="ignore"
-    )
-    return result, log_text
-
-
-def assert_compiles(result, log_text):
-    assert result.returncode == 0, result.stdout + result.stderr + log_text
+from tex_helpers import ROOT, assert_compiles, compile_latex
 
 
 REMOVED_OPTIONS = (
@@ -555,3 +525,210 @@ def test_footnote_marker_box_fits_three_digits(tmp_path):
     boxes = re.findall(r"\\makebox\[([0-9.]+)pt\]", sty)
     assert boxes, "no footnote marker box found in lanepaper.sty"
     assert float(match.group(1)) <= min(float(b) for b in boxes)
+
+
+def measure_hyphenation_and_jot(tmp_path, name, preamble=""):
+    r"""Typeout \hyphenpenalty, \exhyphenpenalty, \jot and \abovedisplayskip."""
+    result, log_text = compile_latex(
+        tmp_path,
+        name,
+        r"""
+        \documentclass[11pt]{article}
+        \usepackage{lanepaper}
+        %s
+        \begin{document}
+        \typeout{LNP_REG-HYPH=\the\hyphenpenalty}
+        \typeout{LNP_REG-EXHYPH=\the\exhyphenpenalty}
+        \typeout{LNP_REG-JOT=\the\jot}
+        \typeout{LNP_REG-ADS=\the\abovedisplayskip}
+        Body.
+        \end{document}
+        """
+        % preamble,
+    )
+    assert_compiles(result, log_text)
+    return {
+        label: re.search(rf"LNP_REG-{label}=([^\n]+)", log_text).group(1).strip()
+        for label in ("HYPH", "EXHYPH", "JOT", "ADS")
+    }
+
+
+def test_hyphenation_and_jot_defaults_hold_in_document(tmp_path):
+    values = measure_hyphenation_and_jot(tmp_path, "register-defaults")
+    assert values["HYPH"] == "1000"
+    assert values["EXHYPH"] == "2000"
+    assert abs(float(values["JOT"].removesuffix("pt")) - 9.9) < 0.01
+    glue = re.fullmatch(
+        r"([0-9.]+)pt plus ([0-9.]+)pt minus ([0-9.]+)pt", values["ADS"]
+    )
+    assert glue, values["ADS"]
+    for got, want in zip(map(float, glue.groups()), (19.8, 3.3, 3.3)):
+        assert abs(got - want) < 0.01, values["ADS"]
+
+
+def test_preamble_overrides_survive_begin_document(tmp_path):
+    # %% FIX (#109): no begindocument hook clobbers these overrides any more.
+    values = measure_hyphenation_and_jot(
+        tmp_path,
+        "register-overrides",
+        r"\hyphenpenalty=400 \exhyphenpenalty=500 \setlength{\jot}{4pt}",
+    )
+    assert values["HYPH"] == "400"
+    assert values["EXHYPH"] == "500"
+    assert values["JOT"] == "4.0pt"
+
+
+def test_numeric_macros_stay_expandable(tmp_path):
+    # %% FIX (#111): \arraystretch, \monospacescale and \mathscale are numeric
+    # values, so \protected@edef must expand them (as with \thefootnote).
+    log_text = probe(
+        tmp_path,
+        "numeric-macros-expandable",
+        r"""
+        \makeatletter
+        \protected@edef\lnpprobe{\arraystretch}
+        \typeout{LNP_AS=\meaning\lnpprobe}
+        \typeout{LNP_MS=\meaning\monospacescale}
+        \typeout{LNP_MA=\meaning\mathscale}
+        \makeatother
+        """,
+    )
+    assert "LNP_AS=macro:->1.2\n" in log_text
+    for label in ("MS", "MA"):
+        meaning = re.search(rf"LNP_{label}=([^\n]+)", log_text).group(1)
+        assert "macro:->" in meaning and "protected" not in meaning, meaning
+
+
+def test_saved_footnote_is_private(tmp_path):
+    assert probe_names(tmp_path, "saved-footnote-private", ["oldfootnote"]) == {
+        "oldfootnote": False
+    }
+
+
+FOOTNOTE_PREAMBLES = {
+    "no-hyperref": r"\usepackage{lanepaper}",
+    "hyperref-before": r"\usepackage{hyperref}" "\n" r"\usepackage{lanepaper}",
+    "hyperref-after": r"\usepackage{lanepaper}" "\n" r"\usepackage{hyperref}",
+    # A footnote redefined with an optional argument before lanepaper: the
+    # saved copy must keep it (\NewCommandCopy, not \let).
+    "optional-arg-redefined": r"""
+        \usepackage{footmisc}
+        \makeatletter
+        \let\lnpkernelfootnote\footnote
+        \renewcommand{\footnote}[2][]{%
+          \if\relax\detokenize{#1}\relax\lnpkernelfootnote{#2}%
+          \else\lnpkernelfootnote[#1]{#2}\fi}
+        \makeatother
+        \usepackage{lanepaper}""",
+}
+
+
+@pytest.mark.parametrize("case", FOOTNOTE_PREAMBLES)
+def test_footnote_with_and_without_mark_compiles(tmp_path, case):
+    result, log_text = compile_latex(
+        tmp_path,
+        f"footnote-{case}",
+        r"""
+        \documentclass[11pt]{article}
+        %s
+        \begin{document}
+        Text.\footnote{Body} More.\footnote[3]{Custom}
+        \end{document}
+        """
+        % FOOTNOTE_PREAMBLES[case],
+    )
+    assert_compiles(result, log_text)
+    assert not re.search(r"^! ", log_text, re.MULTILINE), log_text
+
+
+def test_paragraphsc_emits_no_stray_space(tmp_path):
+    log_text = probe(
+        tmp_path,
+        "paragraphsc-width",
+        r"""
+        \newlength{\lnpprobewidth}
+        \settowidth{\lnpprobewidth}{\paragraphsc}
+        \typeout{LNP_PSC=\the\lnpprobewidth}
+        """,
+    )
+    assert "LNP_PSC=0.0pt\n" in log_text
+
+
+def test_nocolor_converts_rgb_palette_to_distinct_grays(tmp_path):
+    """[nocolor] turns each RGB palette entry into its own gray, so section,
+    subsection, and link colours stay distinguishable in print."""
+    names = ("lnp@sectioncolor", "lnp@subsectioncolor", "lnp@linknavy")
+    log_text = probe(
+        tmp_path,
+        "nocolor-palette",
+        "\\makeatletter\n"
+        + "\n".join(
+            rf"\extractcolorspec{{{n}}}\@tempa\typeout{{LNP_COLOR-{n}=\@tempa}}"
+            for n in names
+        ),
+        options="[nocolor]",
+    )
+    values = []
+    for n in names:
+        match = re.search(rf"LNP_COLOR-{n}=\{{gray\}}\{{([0-9.]+)\}}$", log_text, re.M)
+        assert match, f"{n} is not a gray colour"
+        values.append(float(match.group(1)))
+    assert len(set(values)) == 3, values
+
+
+def compile_with_package(tmp_path, name, package, order, body):
+    """Compile a document loading plain `package` before or after lanepaper."""
+    loads = [r"\usepackage{lanepaper}"]
+    loads.insert(0 if order == "before" else 1, rf"\usepackage{{{package}}}")
+    result, log_text = compile_latex(
+        tmp_path,
+        name,
+        "\\documentclass[11pt]{article}\n%s\n\\begin{document}\n%s\n\\end{document}\n"
+        % ("\n".join(loads), body),
+    )
+    assert_compiles(result, log_text)
+    return log_text
+
+
+@pytest.mark.parametrize("order", ("before", "after"))
+def test_longtable_hook_sets_caption_width_in_either_order(tmp_path, order):
+    """ADR-0003 rule 2: the longtable load hook fires in either load order."""
+    log_text = compile_with_package(
+        tmp_path,
+        f"longtable-{order}",
+        "longtable",
+        order,
+        r"""
+        \begin{longtable}{l}
+        \caption{T}\\
+        Cell\\
+        \end{longtable}
+        \typeout{LNP_DIM-LTcapwidth=\the\LTcapwidth}
+        \typeout{LNP_DIM-textwidth=\the\textwidth}
+        """,
+    )
+    width = {}
+    for d in ("LTcapwidth", "textwidth"):
+        match = re.search(rf"LNP_DIM-{d}=(-?[0-9.]+)pt", log_text)
+        assert match, f"probe {d} missing from log"
+        width[d] = float(match.group(1))
+    assert abs(width["LTcapwidth"] - width["textwidth"]) < 0.01, width
+
+
+@pytest.mark.parametrize("order", ("before", "after"))
+def test_hyperref_hook_applies_default_link_colors_in_either_order(tmp_path, order):
+    """ADR-0003 rule 2: plain hyperref gets the navy link colours in either
+    load order. User-option precedence is undecided (D05) and not tested."""
+    log_text = compile_with_package(
+        tmp_path,
+        f"hyperref-{order}",
+        "hyperref",
+        order,
+        r"""
+        \makeatletter
+        \typeout{LNP_COLORLINKS=\ifHy@colorlinks true\else false\fi}
+        \typeout{LNP_LINKCOLOR=\@linkcolor}
+        """,
+    )
+    assert "LNP_COLORLINKS=true\n" in log_text
+    assert "LNP_LINKCOLOR=lnp@linknavy\n" in log_text

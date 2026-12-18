@@ -24,8 +24,7 @@ format-native; the entry point declares it.
 
 Options are `\newif` + `\DeclareOption` + `\ProcessOptions`: the 2 option
 flags are declared at `lanepaper/lanepaper.sty:116-117` and the options
-themselves at `119-120`. (The file holds 7 `\newif` in total; the other 5 are
-internal state, not options.) Guards are `\@ifpackageloaded` and
+themselves at `119-120`. Guards are `\@ifpackageloaded` and
 `\@ifundefined`.
 
 The l3build question is settled and is not reopened here: see
@@ -35,8 +34,8 @@ for packaging; GitHub release mechanics are manual; pytest is the test harness.
 ## 2. Engine
 
 **pdfLaTeX only.** The font stack is 8-bit and pdfTeX-shaped — T1 `fontenc`,
-`utf8` `inputenc`, `newpxmath`, `mathalfa`, `zi4`, Type1 `tgpagella` — with no
-`fontspec` path, and `microtype` font expansion is unsupported on XeTeX.
+`newpxmath`, `mathalfa`, `zi4`, Type1 `tgpagella` — with no `fontspec` path,
+and `microtype` font expansion is unsupported on XeTeX.
 
 The single entry point (`lanepaper`) carries an engine guard that stops the run
 with one `\PackageError` naming the package. Do not add a compatibility layer
@@ -106,7 +105,7 @@ fallbacks from `lnpheadings` and `lnplists` and the option-flag shims from
 |---|---|---|
 | `lnpdimensions.sty` | Page geometry, the spacing quantum, and block quotations | geometry |
 | `lnpcolors.sty` | Semantic colour palette | xcolor |
-| `lnpfonts.sty` | Font System Configuration | amsmath, amssymb, boondox fonts, fontenc, inputenc, mathalfa, newpxmath, textcomp, tgpagella, zi4 |
+| `lnpfonts.sty` | Font System Configuration | amsmath, amssymb, boondox fonts, fontenc, mathalfa, newpxmath, tgpagella, zi4 |
 | `lnpheadings.sty` | Heading Typography System | etoolbox, lnpcolors, lnpdimensions, titlesec |
 | `lnplists.sty` | List Typography System | enumitem, etoolbox, graphicx, lnpcolors, lnpdimensions |
 | `lnpmicrotype.sty` | Microtype Configuration | microtype |
@@ -205,7 +204,9 @@ with another package still errors at load time — and every module ends with a
 `\protected`) to each public macro, guarded by `\ifdefmacro` for names that
 resolve to registers in some load orders. A new public macro is not done until
 its name is in that block. Re-measure the active set rather than copying a
-historical count.
+historical count. Macros that must stay expandable (`\thefootnote`,
+`\arraystretch`, and numeric scale-factor constants) are deliberately left out
+of the block, and a module with no robustified macros omits it.
 
 Robustness does not make formatting valid inside PDF bookmark strings. A
 `\pdfstringdefDisableCommands` block used to supply plain-text fallbacks;

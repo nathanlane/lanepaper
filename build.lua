@@ -13,7 +13,7 @@
   each l3build default is wrong for this repository:
 
     sourcefiles   default matches *.dtx, *.ins and dated .sty names; the
-                  sources here are 11 plain, hand-written .sty files
+                  sources here are plain, hand-written .sty files
     unpackfiles   there is no .ins -- the .dtx/.ins scaffold was deleted in
                   issue #49. Unpack still stages the sources into unpackdir,
                   which is where `install` reads installfiles from.
