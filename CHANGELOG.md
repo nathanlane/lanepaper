@@ -6,6 +6,15 @@ All notable changes to the `lanepaper` package and repository are documented her
 
 ### 2026-12-18
 
+- **Factual drift corrected (#113).** `lanepaper.sty` section headers now run
+  `I.`–`XII.` without a duplicate `VIII.`; the caption, `\fboxrule` and
+  `\tightpar` comments describe what the code does; the closing banner names
+  `LANEPAPER.STY` and the stale `Version: 1.3` footer is gone. The
+  `lnpfonts.sty` scaling-factor comment, the `build.lua` source-file comment,
+  `CONVENTIONS.md` §1, the `README.md` status line (`v3.0.0`) and the demo
+  preamble header follow. The demo uses `$...$` for inline math. The
+  retired-name test now matches case-insensitively. No rendering change and
+  none of the four accepted behaviour changes.
 - **Obsolete font loads removed (#112).** `lnpfonts.sty` no longer loads
   `inputenc` or `textcomp`; the LaTeX2e kernel has provided UTF-8 input and
   TS1 symbols since before the `2020/10/01` format floor. A document that

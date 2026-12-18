@@ -363,7 +363,7 @@
 % notation they need. Display-math typography is retained below in section XI.
 
 % ==============================================================================
-% PROFESSIONAL CAPTION AND FLOAT SYSTEM
+% VI. PROFESSIONAL CAPTION AND FLOAT SYSTEM
 % ==============================================================================
 %
 % Implements best-practice caption positioning and formatting following
@@ -372,8 +372,8 @@
 % CAPTION CONVENTIONS:
 %   - Tables: Captions ABOVE the table content
 %   - Figures: Captions BELOW the figure content  
-%   - Systematic sizing using Brown's modular scale (10pt from 11pt base)
-%   - Professional formatting with hanging indents
+%   - normalsize (10.95pt) for table and figure captions
+%   - plain format (no hanging indent)
 %
 % FLOAT PLACEMENT:
 %   - Standard LaTeX placement is left unchanged
@@ -748,7 +748,7 @@
 % Ensures footnote marks appear after punctuation in correct position
 
 % ==============================================================================
-% VIII. MODULAR SCALE TYPOGRAPHY SYSTEM
+% IX. MODULAR SCALE TYPOGRAPHY SYSTEM
 % ==============================================================================
 %
 % Implements Tim Brown's modular scale methodology using the Perfect Fourth 
@@ -963,12 +963,12 @@
 
 % v3 (issue #84) removed the generic math wrappers \mathbinx, \mathrelx,
 % \dint, \ssup, \ssub and the \lim redefinition; \lim keeps its standard
-% amsmath meaning. Math spacing (mu-skips above) and the fraction-rule weight
+% amsmath meaning. Math spacing (mu-skips above) and the frame box rule weight
 % below are retained typography.
 
-% FRACTION RULE WEIGHT
-% Optical adjustment for Pagella's weight and proportions
-\setlength{\fboxrule}{0.5pt}  % Match fraction rule to Pagella's weight
+% FRAME BOX RULE WEIGHT
+% Default border thickness for \fbox and \framebox
+\setlength{\fboxrule}{0.5pt}
 
 % THEOREM AND PROOF ENVIRONMENTS
 % Professional mathematical document structure
@@ -1163,7 +1163,8 @@
 % PARAGRAPH OPTIMIZATION COMMANDS
 % ==============================================================================
 
-% Tight paragraph for difficult text
+% Slightly relaxed paragraph breaking for difficult text (looser than package
+% default tolerance=800, emergencystretch=1em)
 \newcommand{\tightpar}[1]{%
   {\tolerance=1500\emergencystretch=1.5em\hbadness=3000 #1\par}%
 }
@@ -1326,7 +1327,7 @@
 % to ensure they're available before any package loading
 
 % ==============================================================================
-% END OF PAPERSTYLE.STY
+% END OF LANEPAPER.STY
 % ==============================================================================
 %
 % This completes the comprehensive academic typography system implementing
@@ -1337,7 +1338,6 @@
 %   - API_REFERENCE.md (commands, systems, and typography standards)
 %   - main.tex (comprehensive usage demonstration)
 %
-% Version: 1.3 (2025-07-02)
 % Author: Nathan Lane
 %
 % ==============================================================================
