@@ -47,8 +47,7 @@ def pt(value):
 def test_measured_baseline_and_body_size(tmp_path):
     # #85 made the quantum private, so this no longer reads the register
     # directly. The 13.2pt value is still pinned, through the spacing it
-    # produces: \jot below is three quarters of a quantum, and \footnotesep is
-    # a quarter quantum.
+    # produces: \jot below is three quarters of a quantum.
     values = measure(
         tmp_path,
         "measure-baseline",
@@ -138,29 +137,55 @@ def test_measured_jot_is_9pt9(tmp_path):
     assert abs(pt(values["JOT"]) - 9.9) < 0.01
 
 
-def test_measured_footnotesep_below_strut_floor(tmp_path):
-    # \footnotesep is a floor on each note's first-line height, not inter-note
-    # space; it is deliberately documented as inert (below the ~8.4pt strut).
+def test_measured_footnotes_in_body_title_and_reset(tmp_path):
     result, log_text = compile_latex(
         tmp_path,
-        "measure-footnotesep",
+        "measure-footnotes",
         r"""
         \documentclass[11pt]{article}
         \usepackage{lanepaper}
+        \makeatletter
+        \newcommand{\ProbeNote}[1]{%
+          \typeout{LNP-#1-SIZE=\f@size}%
+          \typeout{LNP-#1-LEADING=\the\baselineskip}%
+          \typeout{LNP-#1-LEFT=\the\leftskip}%
+          \typeout{LNP-#1-INDENT=\the\parindent}%
+          \typeout{LNP-#1-FLOOR=\the\footnotesep}%
+          \typeout{LNP-#1-COUNT=\arabic{footnote}}}
+        \newcommand{\ProbeRule}[1]{%
+          \setbox0=\vbox{\footnoterule}%
+          \typeout{LNP-#1-RULE=\the\dimexpr\ht0+\dp0\relax}%
+          \typeout{LNP-#1-SKIP=\the\skip\footins}}
         \begin{document}
-        Text.\footnote{%
-          \typeout{LNP_MEASURE-FNSEP=\the\footnotesep}
-          \typeout{LNP_MEASURE-FNSKIP=\the\baselineskip}
-          A note.}
+        \ProbeRule{BODY}
+        Body.\footnote{\ProbeNote{BODY}Body note.}
+        \clearpage
+        \titlefootnotesetup
+        \ProbeRule{TITLE}
+        Title.\footnote{\ProbeNote{TITLE}Title note.}
+        \clearpage
+        \titlefootnotereset
+        \ProbeRule{RESET}
+        Body.\footnote{\ProbeNote{RESET}Body note.}
         \end{document}
         """,
     )
     assert_compiles(result, log_text)
-    fnsep = pt(re.search(r"LNP_MEASURE-FNSEP=([0-9.]+)pt", log_text).group(1))
-    fnskip = pt(re.search(r"LNP_MEASURE-FNSKIP=([0-9.]+)pt", log_text).group(1))
-    assert abs(fnsep - 3.3) < 0.01
-    assert abs(fnskip - 12.0) < 0.01
-    assert fnsep < 8.4  # inert: below the footnote strut
+    for mode in ("BODY", "TITLE", "RESET"):
+        for label, expected in (
+            ("SIZE", 8.5),
+            ("LEADING", 12.0),
+            ("LEFT", 13.2),
+            ("INDENT", 0.0),
+            ("FLOOR", 11.7),
+            ("RULE", 0.0),
+            ("COUNT", 1),
+        ):
+            match = re.search(rf"LNP-{mode}-{label}=(-?[\d.]+)", log_text)
+            assert match, log_text
+            assert float(match.group(1)) == pytest.approx(expected, abs=0.01)
+        skip = 13.2 if mode == "TITLE" else 26.4
+        assert f"LNP-{mode}-SKIP={skip}pt plus 2.0pt minus 1.0pt" in log_text
 
 
 def test_measured_penalties_are_canonical(tmp_path):

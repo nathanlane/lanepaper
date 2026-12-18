@@ -274,7 +274,7 @@
 %   Actual leading: 13.6pt × \linespread{1.20} = 16.32pt (measured)
 %   Spacing quantum: 13.2pt (11pt × 1.20 nominal) — a spacing unit, NOT the
 %   baseline; see docs/adr/0004-baseline-grid-is-a-spacing-quantum.md
-%   Half quantum: 6.6pt (paragraph spacing, footnote separation)
+%   Half quantum: 6.6pt (paragraph spacing)
 %
 % REFERENCES:
 %   - Hochuli, J. (1987). Detail in Typography. Chapter on vertical rhythm.
@@ -590,20 +590,31 @@
 
 % Title page footnote configuration
 % Title pages require tighter spacing due to centered content and visual balance
+\let\lnp@restoretitledepth\@empty
 \newcommand{\titlefootnotesetup}{%
   \setcounter{footnote}{0}%
   \renewcommand{\thefootnote}{\fnsymbol{footnote}}%
+  %% FIX: Include the final note's depth within the title page bottom margin.
+  %% Save both page-builder depth settings; the output routine uses both.
+  \ifx\lnp@restoretitledepth\@empty
+    \edef\lnp@restoretitledepth{%
+      \maxdepth=\the\maxdepth\relax
+      \@maxdepth=\the\@maxdepth\relax}%
+  \fi
+  \maxdepth=0pt\relax
+  \@maxdepth=0pt\relax
   % Title page needs tighter spacing before footnotes due to centered layout
   \setlength{\skip\footins}{\lnp@gridunit}%
   \addtolength{\skip\footins}{0pt plus 2pt minus 1pt}% 1 quantum (vs 2 for main)
-  \setlength{\footnotesep}{0.75\lnp@gridunit}% 0.75 quanta - balanced separation
+  \setlength{\footnotesep}{11.7pt}% Same first-line floor as body notes
   %% FIX: no \@makefntext here; the main one from \lnp@setmainfootnotes
-  %% (Section VIII) is already in force and was copied verbatim.
-  % Title page rule - gray and shorter, but same spacing as main
+  %% (Section VIII), or the document's custom formatter, stays in force.
+  %% FIX: Kern and rule heights sum to zero so the insertion need not reserve
+  %% extra space for the rule.
   \renewcommand{\footnoterule}{%
-    \vspace*{-3pt}% Same as main document
-    \textcolor{gray!20}{\hrule width 2in height 0.5pt}% Gray 2in (title specific style)
-    \vspace*{\lnp@gridunit}% Same as main: 1 quantum to first footnote
+    \kern-3pt%
+    {\color{gray!20}\hrule width 2in height 0.5pt}%
+    \kern2.5pt%
   }%
 }
 
@@ -616,27 +627,17 @@
 \newcommand{\titlefootnotereset}{%
   \setcounter{footnote}{0}%
   \lnp@setmainfootnotes
+  \lnp@restoretitledepth
+  \let\lnp@restoretitledepth\@empty
 }
 
 % ==============================================================================
 % VIII. PROFESSIONAL FOOTNOTE SYSTEM
 % ==============================================================================
 %
-% Implements the combined principles of all three masters:
-% - Butterick: Systematic sizing relationships and optimal readability
-% - Brown: Modular scale proportions (8pt superscript, 9pt text)
-% - Hochuli: Precise spacing, hanging indents, and baseline alignment
-%
-% SIZING HIERARCHY (Optimized for Pagella per foundry standards):
-%   Superscript: 6pt (70% of footnote size) with native oldstyle spacing
-%   Footnote text: 8.5pt (77% of body); actual footnote leading is 12pt
-%   Hanging indent: 11.5pt (fits three-digit old-style markers)
-%
-% SPACING SYSTEM (Grid-compliant):
-%   Rule position: 26.4pt below main text (2 quanta)
-%   Rule to footnote: 13.2pt (1 quantum)
-%   Between footnotes: 3.3pt (0.25 quanta)
-%   Rule width: 33% of text measure, 0.4pt thickness
+% Notes use 8.5pt text on 12pt leading and a 13.2pt hanging indent.
+% Ordinary successive notes have a 15.3pt baseline interval.
+% Body notes have a 26.4pt insertion skip and a zero-height hairline rule.
 %
 % REFERENCES:
 %   - Butterick, M. (2019). Practical Typography. Chapter on footnotes.
@@ -655,11 +656,6 @@
 \RequirePackage{footmisc} % Footnote layout hooks (\@footnotemark etc.)
 % fnpct package permanently removed due to fatal compilation conflicts
 
-% Professional foundry specifications for Pagella
-% Footnote text: 8.5pt (77% of 11pt body) - maintains readability
-% Superscript: 6pt (70% of 8.5pt footnote) - clear subordination
-% Leading: 11pt (aligns with 0.833 grid lines for recovery)
-
 %% FIX (#87): second \interfootnotelinepenalty=10000 removed (the first was at
 %% the penalty block above). This was the assignment actually in force. The
 %% kernel default of 100 now stands, so a long footnote splits across pages as
@@ -668,43 +664,29 @@
 %% FIX: Single owner for main-document footnote layout, shared with
 %% \titlefootnotereset; run once below at load time.
 \newcommand{\lnp@setmainfootnotes}{%
-  % Butterick's size relationships with systematic proportions
   \renewcommand{\@makefntext}[1]{%
-    %% FIX: marker box widened 7pt -> 11.5pt. At the marker's 6pt size,
-    %% Pagella's tabular old-style digits are 3.6pt each:
-    %% \oldstylenums{99} = 7.2pt already overflowed the 7pt box (hidden by
-    %% \hfuzz=0.2pt; PDF extraction concatenated marker and word, e.g.
-    %% "16Our"), and \oldstylenums{999} = 10.8pt overprinted the note text.
-    %% 11.5pt fits three digits with 0.7pt to spare.
-    \setlength{\parindent}{11.5pt}%
-    \noindent
-    \makebox[11.5pt][l]{%
-      % Foundry spec: 6pt superscript
-      \fontsize{6}{7}\selectfont
-      %% FIX (#29): Oldstyle footnote marks use native spacing, not generic tracking.
-      \@thefnmark
-    }%
-    %% FIX: \linespread{1.20} scales this 10pt leading to a real 12pt footnote
-    %% baseline (measured); the "10pt" claim was wrong in three directions.
-    \fontsize{8.5}{10}\selectfont
-    ##1%
+    \begingroup
+      \linespread{1}\fontsize{8.5}{12}\selectfont
+      \setlength{\leftskip}{\lnp@gridunit}%
+      \setlength{\parindent}{0pt}%
+      \noindent
+      %% FIX: 6pt Pagella oldstyle 999 measures 9.0pt. The 9.9pt marker
+      %% box and 3.3pt gap fit inside the 13.2pt hanging indent.
+      \llap{\raisebox{3pt}{\makebox[9.9pt][r]{%
+        \fontsize{6}{7}\selectfont\@thefnmark}}\hspace{3.3pt}}%
+      ##1\par
+    \endgroup
   }%
-  % Professional grid-aligned spacing per foundry standards
-  % Space before footnote block calculated for optimal grid recovery
   \setlength{\skip\footins}{2\lnp@gridunit}%
-  \addtolength{\skip\footins}{0pt plus 2pt minus 1pt}% 2 quanta to rule
-  %% FIX: \footnotesep is not inter-note space — LaTeX inserts it as a floor on
-  %% each note's first-line height. 0.25\lnp@gridunit = 3.3pt sits below the
-  %% footnote strut (~8.4pt at the 12pt footnote baseline), so it is inert;
-  %% between-note separation comes from the footnote \baselineskip. Value kept
-  %% (any effective value would change rendering); comment corrected.
-  \setlength{\footnotesep}{0.25\lnp@gridunit}% inert floor below the footnote strut (~8.4pt)
-  % Professional footnote rule per foundry specifications
-  % Rule at 33% text width, positioned 2 quanta below main text
+  \addtolength{\skip\footins}{0pt plus 2pt minus 1pt}%
+  %% FIX: The first-line height floor of 11.7pt plus the usual 3.6pt
+  %% preceding depth gives 15.3pt between note baselines.
+  \setlength{\footnotesep}{11.7pt}%
+  %% FIX: The locally coloured rule and kerns have zero net height.
   \renewcommand{\footnoterule}{%
-    \vspace*{-3pt}% Fine adjustment for rule positioning
-    \textcolor{lnp@textblack}{\hrule width 0.33\textwidth height 0.4pt}% 33% width, hairline
-    \vspace*{\lnp@gridunit}% 1 quantum to first footnote baseline
+    \kern-3pt%
+    {\color{lnp@textblack}\hrule width 0.33\textwidth height 0.4pt}%
+    \kern2.6pt%
   }%
   % Brown's systematic approach: Consistent footnote numbering
   % Use old-style figures if available in Pagella

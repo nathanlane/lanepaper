@@ -494,6 +494,42 @@ def test_footmisc_option_passthrough_no_clash(tmp_path):
     assert "Option clash for package footmisc" not in log_text
 
 
+def test_title_footnotes_preserve_custom_formatter_and_restore_body(tmp_path):
+    log_text = probe(
+        tmp_path,
+        "title-note-formatter",
+        r"""
+        \makeatletter
+        \let\bodyformatter\@makefntext
+        \let\bodymark\thefootnote
+        \renewcommand{\@makefntext}[1]{%
+          \typeout{LNP-CUSTOM-FORMATTER}Custom: #1}
+        \renewcommand{\thefootnote}{\roman{footnote}}
+        \setcounter{footnote}{7}
+        \maxdepth=2pt
+        \@maxdepth=3pt
+        \titlefootnotesetup
+        \typeout{LNP-TITLE-DEPTH=\the\maxdepth,\the\@maxdepth}
+        \newcommand{\symbolmark}{\fnsymbol{footnote}}
+        \ifx\thefootnote\symbolmark\typeout{LNP-TITLE-SYMBOLS}\fi
+        Title.\footnote{Title acknowledgment with descenders.}
+        \clearpage
+        \titlefootnotereset
+        \typeout{LNP-RESET-DEPTH=\the\maxdepth,\the\@maxdepth}
+        \ifx\@makefntext\bodyformatter\typeout{LNP-BODY-FORMATTER}\fi
+        \ifx\thefootnote\bodymark\typeout{LNP-BODY-MARKS}\fi
+        Body.\footnote{Body note.}
+        \makeatother
+        """,
+    )
+    assert log_text.count("LNP-CUSTOM-FORMATTER") == 1
+    assert "LNP-TITLE-SYMBOLS" in log_text
+    assert "LNP-BODY-FORMATTER" in log_text
+    assert "LNP-BODY-MARKS" in log_text
+    assert "LNP-TITLE-DEPTH=0.0pt,0.0pt" in log_text
+    assert "LNP-RESET-DEPTH=2.0pt,3.0pt" in log_text
+
+
 def test_footnote_marker_box_fits_three_digits(tmp_path):
     # Measure the widest marker (\oldstylenums{999}) at the marker's exact
     # spec (6pt, native spacing) and assert it fits the \@makefntext box.

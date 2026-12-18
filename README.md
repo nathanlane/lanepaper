@@ -35,7 +35,8 @@ Install it from this repository until a CTAN release is announced.
   and notes. Explicit document spacing settings survive package loading.
   Existing documents may reflow.
 - Styled standard sectioning commands, lists, quotations, figures, tables, and
-  footnotes.
+  footnotes. Notes use hanging text, 12pt leading and extra clearance
+  between successive notes. Title notes retain symbol marks.
 - A small title-page family for article title, author, date, abstract, keyword,
   and JEL metadata.
 - A 13.2pt internal spacing quantum and 16.32pt body leading, used as

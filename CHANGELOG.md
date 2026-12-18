@@ -6,6 +6,13 @@ All notable changes to the `lanepaper` package and repository are documented her
 
 ### 2026-12-18
 
+- **Hanging footnotes (#128).** All lines of a note align with its text,
+  with 12pt leading and 15.3pt ordinary baseline separation between notes.
+  Both separators have zero net height. Title setup preserves a custom note
+  formatter and keeps descenders within the bottom margin. Reset restores
+  the Package body layout, numbering and prior page-depth settings.
+  Notes may reflow.
+
 - **Font-native word spacing (#127).** Prose, headings and notes use the
   active font's spacing by default. Explicit document spacing settings
   survive package loading, and `\riverlesspar` retains its grouped override.
