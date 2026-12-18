@@ -3,6 +3,8 @@ import re
 import subprocess
 from pathlib import Path
 
+import pytest
+
 
 ROOT = Path(__file__).resolve().parents[1]
 ACTIVE_SOURCE_SUFFIXES = (".tex", ".sty", ".sh", ".py")
@@ -124,6 +126,117 @@ def test_every_package_sty_carries_an_lppl_header():
         if not all(phrase in head for phrase in required):
             offenders.append(path.name)
     assert offenders == [], f"missing or incomplete LPPL header: {offenders}"
+
+
+# A `%` starts a comment unless an odd number of backslashes escapes it:
+# `\%` is a literal percent, but `\\%` is a line break followed by a comment.
+TEX_COMMENT = re.compile(r"(?<!\\)((?:\\\\)*)%.*")
+
+
+def _strip_tex_comment(line):
+    return TEX_COMMENT.sub(r"\1", line)
+
+
+def _assert_no_makeat(sty_dir):
+    sty_files = sorted(sty_dir.glob("*.sty"))
+    assert sty_files, f"no .sty files found in {sty_dir}"
+    offenders = []
+    for path in sty_files:
+        lines = path.read_text(encoding="utf-8").splitlines()
+        for number, line in enumerate(lines, start=1):
+            if re.search(r"\\makeat(?:letter|other)", _strip_tex_comment(line)):
+                offenders.append(f"{path.name}:{number}")
+    assert offenders == [], f"\\makeatletter/\\makeatother in a .sty: {offenders}"
+
+
+def test_no_makeatletter_or_makeatother_in_package_sty():
+    """CONVENTIONS.md section 6: @ is already a letter in a .sty, so a stray
+    \\makeatother revokes it for the rest of the file and breaks \\lnp@."""
+    _assert_no_makeat(ROOT / "lanepaper")
+
+
+# The date and version that build.lua's stamping rewrites; the module
+# description after them differs per file and is not compared.
+PROVIDES_STAMP = re.compile(
+    r"\\ProvidesPackage\s*\{[^}]*\}\s*\[(\d{4}/\d{2}/\d{2})\s+v([\w.\-]+)\s"
+)
+
+
+def _assert_stamps_match(sty_dir):
+    sty_files = sorted(sty_dir.glob("*.sty"))
+    assert sty_files, f"no .sty files found in {sty_dir}"
+    stamps, malformed = set(), []
+    for path in sty_files:
+        lines = path.read_text(encoding="utf-8").splitlines()
+        code = "\n".join(_strip_tex_comment(line) for line in lines)
+        found = PROVIDES_STAMP.findall(code)
+        if len(found) != 1 or code.count("\\ProvidesPackage") != 1:
+            malformed.append(path.name)
+        stamps.update(found)
+    assert malformed == [], f"need exactly one \\ProvidesPackage stamp: {malformed}"
+    assert len(stamps) == 1, f"\\ProvidesPackage stamps disagree: {sorted(stamps)}"
+
+
+def test_providespackage_stamps_match_across_package():
+    """CONVENTIONS.md section 11: every module carries the same date+version."""
+    _assert_stamps_match(ROOT / "lanepaper")
+
+
+def _sty_dir(tmp_path, files):
+    """Write `files` (name -> source) into a fresh dir; never touch lanepaper/."""
+    for name, source in files.items():
+        (tmp_path / name).write_text(source, encoding="utf-8")
+    return tmp_path
+
+
+@pytest.mark.parametrize(
+    "files",
+    (
+        {},
+        {"a.sty": "\\makeatletter\n"},
+        {"a.sty": "\\relax\n", "b.sty": "  \\makeatother\n"},
+        {"a.sty": "\\% \\makeatother\n"},
+    ),
+    ids=("empty", "makeatletter", "makeatother", "escaped-percent"),
+)
+def test_makeat_guard_fires_on_live_code(tmp_path, files):
+    with pytest.raises(AssertionError):
+        _assert_no_makeat(_sty_dir(tmp_path, files))
+
+
+@pytest.mark.parametrize(
+    "line",
+    ("% \\makeatother", "\\relax % \\makeatother", "\\\\% \\makeatother"),
+    ids=("full-line", "inline", "after-linebreak"),
+)
+def test_makeat_guard_ignores_comments(tmp_path, line):
+    _assert_no_makeat(_sty_dir(tmp_path, {"a.sty": line + "\n"}))
+
+
+def _provides(name, date="2026/08/31", version="3.0.0"):
+    return f"\\ProvidesPackage{{{name}}}[{date} v{version} Module {name}]\n"
+
+
+@pytest.mark.parametrize(
+    "files",
+    (
+        {},
+        {"a.sty": _provides("a"), "b.sty": "\\relax\n"},
+        {"a.sty": _provides("a"), "b.sty": _provides("b") + _provides("b")},
+        {"a.sty": _provides("a"), "b.sty": _provides("b", date="2026/09/01")},
+        {"a.sty": _provides("a"), "b.sty": _provides("b", version="3.0.1")},
+    ),
+    ids=("empty", "missing", "twice", "date-mismatch", "version-mismatch"),
+)
+def test_stamp_guard_fires_on_drift(tmp_path, files):
+    with pytest.raises(AssertionError):
+        _assert_stamps_match(_sty_dir(tmp_path, files))
+
+
+def test_stamp_guard_ignores_commented_stamps(tmp_path):
+    old = "% " + _provides("b", date="2020/01/01", version="0.1.0")
+    files = {"a.sty": _provides("a"), "b.sty": old + _provides("b")}
+    _assert_stamps_match(_sty_dir(tmp_path, files))
 
 
 def test_package_uses_the_latex2e_hook_system_not_atbegindocument():

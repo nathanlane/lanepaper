@@ -6,6 +6,15 @@ All notable changes to the `lanepaper` package and repository are documented her
 
 ### 2026-12-18
 
+- **Invariant and runtime contract tests (#114).** Two static guards now
+  enforce `CONVENTIONS.md`: no live `\makeatletter`/`\makeatother` in any
+  `lanepaper/*.sty` (§6), and exactly one `\ProvidesPackage` stamp per module
+  with one shared date and version (§11); both strip TeX comments and are
+  mutation-tested on temporary files. Runtime tests cover `[nocolor]` (the
+  three RGB palette entries become distinct greys) and the `longtable` and
+  `hyperref` load hooks in both load orders. The robustness fixture drops a
+  stale `\pdfstringdefDisableCommands` comment. Tests only: no package change
+  and none of the four accepted behaviour changes.
 - **Factual drift corrected (#113).** `lanepaper.sty` section headers now run
   `I.`–`XII.` without a duplicate `VIII.`; the caption, `\fboxrule` and
   `\tightpar` comments describe what the code does; the closing banner names
