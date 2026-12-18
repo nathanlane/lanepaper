@@ -71,14 +71,15 @@ This paper ...
 ```
 
 #### `\articletitle{title}`
-Sets the title in 22pt bold in the section-heading colour, followed by
-`\titlespacemajor`.
+Sets the title in 22pt bold on 26.4pt leading in the section-heading colour,
+followed by `\titlespacemajor` of space.
 
 #### `\articletitlefootnote{title}{note}`
 `\articletitle` with a footnote attached to the end of the title.
 
 #### `\articletitlecompact{title}`
-Sets the title in 16pt bold in the text colour, followed by 19.8pt of space.
+Sets the title in 16pt bold on 19.8pt leading in the text colour, followed by
+19.8pt of space.
 Use it for long titles or many authors.
 
 #### `\articletitlecompactfootnote{title}{note}`

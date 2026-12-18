@@ -87,6 +87,8 @@ The one rule among the document's own packages is `hyperref` before
 
 For a title page, use `\articletitle`, `\articleauthors`, `\articledate`, the
 `articleabstract` environment, `\articlekeywords` and `\articlejel`.
+Standard and compact titles use 26.4pt and 19.8pt leading respectively,
+including titles with acknowledgements.
 
 ## Installing
 

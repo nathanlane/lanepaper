@@ -131,6 +131,40 @@ def test_word_spacing_uses_font_defaults_or_document_override(
         assert tuple(map(float, match.groups())) == pytest.approx(expected, abs=0.01)
 
 
+def test_multiline_title_leading(tmp_path):
+    result, log_text = compile_latex(
+        tmp_path,
+        "measure-title-leading",
+        r"""
+        \documentclass[11pt]{article}
+        \usepackage{lanepaper}
+        \makeatletter
+        \newcommand{\ProbeTitle}[1]{%
+          \typeout{LNP-#1-LEADING=\the\baselineskip}%
+          \typeout{LNP-#1-SIZE=\f@size}%
+          \typeout{LNP-#1-SPREAD=\baselinestretch}}
+        \begin{document}
+        \ProbeTitle{BEFORE}
+        \articletitle{\ProbeTitle{STANDARD}First line\\Second line}
+        \articletitlecompact{\ProbeTitle{COMPACT}First line\\Second line}
+        \ProbeTitle{AFTER}
+        Ordinary text.
+        \end{document}
+        """,
+    )
+    assert_compiles(result, log_text)
+    for mode, leading, size, spread in (
+        ("BEFORE", 16.32, 10.95, 1.2),
+        ("STANDARD", 26.4, 22, 1),
+        ("COMPACT", 19.8, 16, 1),
+        ("AFTER", 16.32, 10.95, 1.2),
+    ):
+        for label, expected in (("LEADING", leading), ("SIZE", size), ("SPREAD", spread)):
+            match = re.search(rf"LNP-{mode}-{label}=([\d.]+)", log_text)
+            assert match, log_text
+            assert float(match.group(1)) == pytest.approx(expected, abs=0.01)
+
+
 def test_measured_jot_is_9pt9(tmp_path):
     values = measure(tmp_path, "measure-jot", [("JOT", r"\the\jot")])
     # 0.75 * 13.2pt (9.9pt) set directly at package load.

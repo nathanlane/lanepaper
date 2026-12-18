@@ -515,7 +515,8 @@
 % Main title command - ordinary bold, without letterspacing
 %% FIX (#29): Upstream Microtype defaults leave ordinary bold titles untracked.
 \newcommand{\articletitle}[1]{%
-  {\fontsize{22pt}{26.4pt}\selectfont\bfseries\color{lnp@sectioncolor}%
+  %% FIX: use the title leading without the body line-spread multiplier.
+  {\linespread{1}\fontsize{22pt}{26.4pt}\selectfont\bfseries\color{lnp@sectioncolor}%
    #1\par}%  % softened navy
   \vspace{\titlespacemajor}%
 }
@@ -528,7 +529,8 @@
 
 % Alternative compact title for papers with many authors
 \newcommand{\articletitlecompact}[1]{%
-  {\fontsize{16pt}{19.8pt}\selectfont\bfseries #1\par}%  % 1.5 quanta leading
+  %% FIX: use the title leading without the body line-spread multiplier.
+  {\linespread{1}\fontsize{16pt}{19.8pt}\selectfont\bfseries #1\par}%  % 1.5 quanta leading
   \vspace{1.5\lnp@gridunit}% 19.8pt (1.5 quanta)
 }
 

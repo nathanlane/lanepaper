@@ -6,6 +6,10 @@ All notable changes to the `lanepaper` package and repository are documented her
 
 ### 2026-12-18
 
+- **Multiline title leading (#129).** Standard titles use 26.4pt leading
+  and compact titles use 19.8pt leading, including titles with acknowledgements.
+  Post-title spacing and body leading are preserved.
+
 - **Hanging footnotes (#128).** All lines of a note align with its text,
   with 12pt leading and 15.3pt ordinary baseline separation between notes.
   Both separators have zero net height. Title setup preserves a custom note
