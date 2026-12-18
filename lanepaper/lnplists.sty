@@ -90,16 +90,18 @@
 % STANDARD LIST CONFIGURATIONS
 % ==============================================================================
 
-% SHARED BASE LAYERS (all three list types, then level 1 and nested levels)
-%% FIX: the 7 per-list calls below must stay \setlist* (append); unstarred \setlist replaces these layers' keys and was measured to shift leftmargin, topsep, labelsep and itemsep.
-\setlist[itemize,enumerate,description]{%
+% SHARED SPACING KEYS (one definition, used by every list layer below)
+%% FIX: shared keys live in a custom key, not an all-level \setlist, so each list/level keeps exactly its v3 keys: level-4 lists still inherit, and a document's own \setlist[itemize]{...} cannot wipe them.
+\SetEnumitemKey{lnp@listbase}{%
   labelindent=0pt,
   labelsep=\lnp@listlabelsep,
   itemsep=\lnp@listquarterquantum,
   parsep=0pt,
   partopsep=0pt
 }
+%% FIX: the 6 label calls below must stay \setlist* (append); unstarred \setlist replaces these level layers and was measured to shift leftmargin, topsep, labelsep and itemsep.
 \setlist[itemize,enumerate,1]{%
+  lnp@listbase,
   align=left,
   leftmargin=\lnp@listhangindent,
   topsep=\lnp@listhalfquantum,
@@ -109,6 +111,7 @@
   after={\vspace{-\parskip}}
 }
 \setlist[itemize,enumerate,2,3]{%
+  lnp@listbase,
   leftmargin=\lnp@listnestedindent,
   topsep=\lnp@listquarterquantum
 }
@@ -126,7 +129,8 @@
 
 % DESCRIPTION LIST CONFIGURATION (all nesting levels)
 % Professional hanging format for term definitions
-\setlist*[description]{%
+\setlist[description]{%
+  lnp@listbase,
   font=\normalfont\scshape\color{lnp@paragraphcolor}, % Small caps terms
   leftmargin=\lnp@listhangindent,
   topsep=\lnp@listhalfquantum,
