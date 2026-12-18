@@ -4,6 +4,14 @@ All notable changes to the `lanepaper` package and repository are documented her
 
 ## Unreleased
 
+### 2026-12-18
+
+- **Test harness isolation (#108).** `tests/run-tests.sh` and
+  `tests/test-bibliography.sh` now compile in a `mktemp -d` directory removed
+  on exit, so a failing fixture no longer leaves auxiliary files in the
+  repository root; the hardcoded cleanup lists are gone. The pytest compile
+  helpers live once in `tests/tex_helpers.py`. No package or rendering change.
+
 ## v3.0.0 — 2026-08-31
 
 A deliberate breaking contraction. Lanepaper v3 is a typography package, not a

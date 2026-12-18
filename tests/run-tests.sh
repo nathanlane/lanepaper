@@ -23,17 +23,16 @@ mkdir -p "$LOGS_DIR" "$OUTPUT_DIR"
 # Test results
 PASSED=0
 FAILED=0
-SKIPPED=0
 
 # Simple logging
 log_pass() {
     echo -e "${GREEN}✓${NC} $1"
-    ((PASSED++))
+    PASSED=$((PASSED + 1))
 }
 
 log_fail() {
     echo -e "${RED}✗${NC} $1"
-    ((FAILED++))
+    FAILED=$((FAILED + 1))
 }
 
 log_info() {
@@ -43,104 +42,60 @@ log_info() {
 # Test a single LaTeX file
 test_latex_file() {
     local tex_file="$1"
-    local basename=$(basename "$tex_file" .tex)
+    local basename
+    basename="$(basename "$tex_file" .tex)"
     local log_file="$LOGS_DIR/${basename}.log"
     local pdf_output="$OUTPUT_DIR/${basename}.pdf"
-    local source_pdf="${tex_file%.tex}.pdf"
-    local source_aux="${tex_file%.tex}.aux"
-    local source_log="${tex_file%.tex}.log"
-    local source_out="${tex_file%.tex}.out"
-    local source_toc="${tex_file%.tex}.toc"
-    local source_bcf="${tex_file%.tex}.bcf"
-    local source_run_xml="${tex_file%.tex}.run.xml"
-    # FIX: the doc package writes a .hd file for a coexistence probe that loads it.
-    local source_hd="${tex_file%.tex}.hd"
-    # FIX: a fixture with \listoffigures writes .lof on pass one and reads it
-    # back on pass two. Left behind, it is read by the *next* run, so a caption
-    # whose macros have changed since fails with an undefined control sequence.
-    local source_lof="${tex_file%.tex}.lof"
-    local source_lot="${tex_file%.tex}.lot"
-    local root_aux="$PROJECT_ROOT/${basename}.aux"
-    local root_log="$PROJECT_ROOT/${basename}.log"
-    local root_out="$PROJECT_ROOT/${basename}.out"
-    local root_toc="$PROJECT_ROOT/${basename}.toc"
-    local root_bcf="$PROJECT_ROOT/${basename}.bcf"
-    local root_run_xml="$PROJECT_ROOT/${basename}.run.xml"
-    local root_hd="$PROJECT_ROOT/${basename}.hd"
-    local root_lof="$PROJECT_ROOT/${basename}.lof"
-    local root_lot="$PROJECT_ROOT/${basename}.lot"
-    
+    local abs_tex
+    abs_tex="$(cd "$(dirname "$tex_file")" && pwd)/$(basename "$tex_file")"
+    # FIX: compile in a fresh directory so auxiliary files never reach the
+    # repository; main() removes WORK_DIR on exit, even after a failure.
+    local run_dir
+    run_dir="$(mktemp -d "$WORK_DIR/run.XXXXXX")"
+
     log_info "Testing $basename..."
-    
-    # Change to project root for relative paths
-    cd "$PROJECT_ROOT"
-    
-    # FIX: Keep direct script runs working when TEXINPUTS is unset.
-    export TEXINPUTS=".:./lanepaper:./demo:${TEXINPUTS:-}"
-    export BIBINPUTS=".:./demo:${BIBINPUTS:-}"
-    
+
     # Test 1: Basic compilation
-    if pdflatex -interaction=nonstopmode -halt-on-error "$tex_file" > "$log_file" 2>&1; then
+    if (cd "$run_dir" && pdflatex -interaction=nonstopmode -halt-on-error \
+        "$abs_tex") > "$log_file" 2>&1; then
         # FIX: Run a second pass so hyperref/rerunfilecheck warnings settle.
-        if ! pdflatex -interaction=nonstopmode -halt-on-error "$tex_file" > "$log_file" 2>&1; then
+        if ! (cd "$run_dir" && pdflatex -interaction=nonstopmode \
+            -halt-on-error "$abs_tex") > "$log_file" 2>&1; then
             log_fail "  Compilation failed on second pass (see $log_file)"
             return 1
         fi
         log_pass "  Compilation successful"
-        
+
         # Move PDF to output directory.
-        local root_pdf="$PROJECT_ROOT/${basename}.pdf"
-        if [ -f "$source_pdf" ]; then
-            mv "$source_pdf" "$pdf_output"
-        elif [ -f "$root_pdf" ]; then
-            mv "$root_pdf" "$pdf_output"
+        if [ -f "$run_dir/${basename}.pdf" ]; then
+            mv "$run_dir/${basename}.pdf" "$pdf_output"
         fi
     else
         log_fail "  Compilation failed (see $log_file)"
         return 1
     fi
-    
+
     # Test 2: Check for warnings (excluding expected ones)
-    # Exclude common harmless warnings
-    if grep -E "(Warning|Error)" "$log_file" | \
-       grep -v "Citation.*undefined" | \
-       grep -v "Empty bibliography" | \
-       grep -v "There were undefined references" | \
-       grep -v "File.*out.*has changed" | \
-       grep -v "Please.*re.*run.*Biber" | \
-       grep -v "Command \\\\showhyphens" | \
-       grep -v "Reference.*undefined" | \
-       grep -v "Label.*may have changed" > /dev/null; then
+    # FIX: filter once instead of repeating the exclusion pipeline.
+    local warnings
+    warnings="$(grep -E "(Warning|Error)" "$log_file" \
+        | grep -v -E 'Citation.*undefined|Empty bibliography|There were undefined references|File.*out.*has changed|Please.*re.*run.*Biber|Command \\showhyphens|Reference.*undefined|Label.*may have changed' \
+        || true)"
+    if [ -n "$warnings" ]; then
         log_fail "  Found warnings in log"
         echo "    Warnings:"
-        grep -E "(Warning|Error)" "$log_file" | \
-            grep -v "Citation.*undefined" | \
-            grep -v "Empty bibliography" | \
-            grep -v "There were undefined references" | \
-            grep -v "File.*out.*has changed" | \
-            grep -v "Please.*re.*run.*Biber" | \
-            grep -v "Command \\\\showhyphens" | \
-            grep -v "Reference.*undefined" | \
-            grep -v "Label.*may have changed" | head -5 | sed 's/^/    /'
+        printf '%s\n' "$warnings" | head -5 | sed 's/^/    /'
     else
         log_pass "  No unexpected warnings found"
     fi
-    
+
     # Test 3: Check PDF was created
     if [ -f "$pdf_output" ]; then
         log_pass "  PDF created successfully"
     else
         log_fail "  PDF not created"
     fi
-    
-    # Clean up auxiliary files
-    rm -f "$source_aux" "$source_log" "$source_out" "$source_toc" \
-          "$source_bcf" "$source_run_xml" "$source_hd" \
-          "$source_lof" "$source_lot" \
-          "$root_aux" "$root_log" "$root_out" "$root_toc" \
-          "$root_bcf" "$root_run_xml" "$root_hd" \
-          "$root_lof" "$root_lot"
-    
+
     return 0
 }
 
@@ -155,7 +110,15 @@ main() {
         echo -e "${RED}Error: pdflatex not found. Please install a TeX distribution.${NC}"
         exit 1
     fi
-    
+
+    # FIX: export absolute search paths once, so fixtures compiled in a
+    # temporary directory still find the package and demo files.
+    export TEXINPUTS="$PROJECT_ROOT:$PROJECT_ROOT/lanepaper:$PROJECT_ROOT/demo:${TEXINPUTS:-}"
+    export BIBINPUTS="$PROJECT_ROOT:$PROJECT_ROOT/demo:${BIBINPUTS:-}"
+
+    WORK_DIR="$(mktemp -d)"
+    trap 'rm -rf "$WORK_DIR"' EXIT
+
     # FIX: Honor explicit fixture arguments for quick regression runs.
     local fixtures=()
     if [ "$#" -gt 0 ]; then

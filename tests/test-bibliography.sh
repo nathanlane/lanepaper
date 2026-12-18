@@ -16,24 +16,35 @@ GREEN='\033[0;32m'
 YELLOW='\033[1;33m'
 NC='\033[0m'
 
-# Default test file
-TEST_FILE="${1:-tests/fixtures/minimal.tex}"
-BASENAME=$(basename "$TEST_FILE" .tex)
-OUTPUT_DIR="tests/compilation"
+# Directories
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"
+OUTPUT_DIR="$PROJECT_ROOT/tests/compilation"
 LOG_DIR="$OUTPUT_DIR/logs"
+
+# Default test file
+TEST_FILE="${1:-$PROJECT_ROOT/tests/fixtures/minimal.tex}"
+BASENAME="$(basename "$TEST_FILE" .tex)"
+ABS_TEST_FILE="$(cd "$(dirname "$TEST_FILE")" && pwd)/$(basename "$TEST_FILE")"
 
 # Create directories
 mkdir -p "$LOG_DIR"
 
-# FIX: Keep direct bibliography harness runs working when TEXINPUTS is unset.
-export TEXINPUTS=".:./lanepaper:./demo:${TEXINPUTS:-}"
-export BIBINPUTS=".:./demo:${BIBINPUTS:-}"
+# FIX: absolute search paths keep direct runs working from any directory.
+export TEXINPUTS="$PROJECT_ROOT:$PROJECT_ROOT/lanepaper:$PROJECT_ROOT/demo:${TEXINPUTS:-}"
+export BIBINPUTS="$PROJECT_ROOT:$PROJECT_ROOT/demo:${BIBINPUTS:-}"
+
+# FIX: compile in a temporary directory removed on exit, so no auxiliary
+# file reaches the repository even when a pass fails.
+WORK_DIR="$(mktemp -d)"
+trap 'rm -rf "$WORK_DIR"' EXIT
+cd "$WORK_DIR"
 
 echo -e "${YELLOW}Testing bibliography compilation for: $TEST_FILE${NC}"
 
 # Step 1: First LaTeX compilation
 echo "Step 1: Initial LaTeX compilation..."
-if pdflatex -interaction=nonstopmode -halt-on-error "$TEST_FILE" > "$LOG_DIR/${BASENAME}_pass1.log" 2>&1; then
+if pdflatex -interaction=nonstopmode -halt-on-error "$ABS_TEST_FILE" > "$LOG_DIR/${BASENAME}_pass1.log" 2>&1; then
     echo -e "  ${GREEN}✓${NC} First pass successful"
 else
     echo -e "  ${RED}✗${NC} First pass failed"
@@ -67,7 +78,7 @@ fi
 
 # Step 3: Second LaTeX compilation
 echo "Step 3: Second LaTeX compilation..."
-if pdflatex -interaction=nonstopmode -halt-on-error "$TEST_FILE" > "$LOG_DIR/${BASENAME}_pass2.log" 2>&1; then
+if pdflatex -interaction=nonstopmode -halt-on-error "$ABS_TEST_FILE" > "$LOG_DIR/${BASENAME}_pass2.log" 2>&1; then
     echo -e "  ${GREEN}✓${NC} Second pass successful"
 else
     echo -e "  ${RED}✗${NC} Second pass failed"
@@ -76,7 +87,7 @@ fi
 
 # Step 4: Third LaTeX compilation (for final cross-references)
 echo "Step 4: Final LaTeX compilation..."
-if pdflatex -interaction=nonstopmode -halt-on-error "$TEST_FILE" > "$LOG_DIR/${BASENAME}_pass3.log" 2>&1; then
+if pdflatex -interaction=nonstopmode -halt-on-error "$ABS_TEST_FILE" > "$LOG_DIR/${BASENAME}_pass3.log" 2>&1; then
     echo -e "  ${GREEN}✓${NC} Final pass successful"
 else
     echo -e "  ${RED}✗${NC} Final pass failed"
@@ -128,9 +139,5 @@ if grep -q "Package biblatex Warning" "${LOG_DIR}/${BASENAME}_pass3.log"; then
 else
     echo -e "  ${GREEN}✓${NC} Manual biblatex contract is warning-free"
 fi
-
-# Clean up
-rm -f "${BASENAME}.aux" "${BASENAME}.log" "${BASENAME}.out" "${BASENAME}.toc" 
-rm -f "${BASENAME}.bcf" "${BASENAME}.bbl" "${BASENAME}.blg" "${BASENAME}.run.xml"
 
 echo -e "\n${GREEN}Bibliography test complete!${NC}"

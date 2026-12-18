@@ -7,15 +7,11 @@ contains a guard but that a wrong-engine run emits one clear package-owned
 message and stops before producing a PDF. Engine setup may fail earlier too.
 """
 
-import os
 import shutil
-import subprocess
-import textwrap
-from pathlib import Path
 
 import pytest
 
-ROOT = Path(__file__).resolve().parents[1]
+from tex_helpers import ROOT, compile_latex
 
 # The one surface a user is told to load. v3 (issue #85) deleted the other
 # two entry points, so the guard has exactly one place to be. Every other .sty
@@ -45,28 +41,23 @@ def test_main_package_declares_the_format():
 
 
 def _run(engine, tmp_path, package):
-    tex = tmp_path / "guard.tex"
-    tex.write_text(
-        textwrap.dedent(rf"""
-            \documentclass[11pt]{{article}}
-            \usepackage{{{package}}}
-            \begin{{document}}
-            ok
-            \end{{document}}
-            """),
-        encoding="utf-8",
-    )
-    env = os.environ.copy()
-    env["TEXINPUTS"] = f".:{ROOT / 'lanepaper'}:{env.get('TEXINPUTS', '')}"
-    subprocess.run(
-        [engine, "-interaction=nonstopmode", tex.name],
-        cwd=tmp_path,
-        env=env,
-        capture_output=True,
-        text=True,
+    # FIX: no -halt-on-error, so a wrong-engine run proves the guard itself
+    # stops compilation rather than the command-line flag.
+    _, log_text = compile_latex(
+        tmp_path,
+        "guard",
+        rf"""
+        \documentclass[11pt]{{article}}
+        \usepackage{{{package}}}
+        \begin{{document}}
+        ok
+        \end{{document}}
+        """,
+        engine=engine,
+        halt_on_error=False,
         timeout=180,
     )
-    return (tmp_path / "guard.log").read_text(encoding="utf-8", errors="ignore")
+    return log_text
 
 
 @pytest.mark.parametrize("engine", OTHER_ENGINES)
