@@ -6,6 +6,16 @@ All notable changes to the `lanepaper` package and repository are documented her
 
 ### 2026-12-18
 
+- **Macro hygiene (#111).** `\arraystretch`, `\monospacescale`,
+  `\mathscale` and the private `\lnp@titlesc` are no longer robustified, so
+  the numeric macros expand to their values inside `\protected@edef`;
+  `lnpfonts.sty` drops its now-empty `ROBUSTNESS` block and its `etoolbox`
+  load. The saved footnote command is now the private `\lnp@oldfootnote`,
+  copied with `\NewCommandCopy`, so a robust or optional-argument `\footnote`
+  defined by another package is kept intact. No rendering change.
+  **Behaviour change:** the undocumented global `\oldfootnote` is removed.
+  **Behaviour change:** `\paragraphsc` no longer emits a stray interword
+  space (3.59302pt at 11pt) when called in horizontal mode.
 - **Internal duplication removed (#110).** The main footnote layout lives
   once in `\lnp@setmainfootnotes`, run at load time and by
   `\titlefootnotereset`. `\articletitlefootnote` and
