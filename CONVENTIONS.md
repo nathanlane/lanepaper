@@ -165,6 +165,8 @@ while the internal prefixes contained no `@`; the moment the prefix became
 `\lnp@`, the build failed with `Command \lnp already defined`. All 137 were
 removed and `lanepaper/` now contains **0**. They are only correct in a `.tex`
 document, where `@` is not a letter.
+`test_no_makeatletter_or_makeatother_in_package_sty` in
+`tests/test_infrastructure.py` enforces this rule.
 
 **`\@ifundefined{name}` takes a name without a backslash.** A rename sweep
 driven by `\`-prefixed patterns skips it silently. Two sites survived the
@@ -293,7 +295,8 @@ probes for support before passing it.
 Git tags are semantic (`v2.1.0`). `\ProvidesPackage` strings are LaTeX
 date+version and are *not* the same number, though the v3.0.0 stamp brought
 them into line: all seven package files currently read `2026/08/31 v3.0.0`.
-Re-measure rather than trusting this sentence after any release.
+`test_providespackage_stamps_match_across_package` in
+`tests/test_infrastructure.py` enforces one shared date and version.
 
 Keep the LaTeX date+version form. Every `\ProvidesPackage` date is synced on
 release by running `l3build tag <version>` directly. `make ctan` does not stamp
