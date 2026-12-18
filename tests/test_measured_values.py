@@ -10,7 +10,7 @@ docs/adr/0004-baseline-grid-is-a-spacing-quantum.md.
 
 import re
 
-from test_option_contracts import assert_compiles, compile_latex
+from tex_helpers import assert_compiles, compile_latex
 
 
 def measure(tmp_path, name, probes, preamble_option=""):

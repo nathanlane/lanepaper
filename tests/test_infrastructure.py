@@ -6,7 +6,6 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 ACTIVE_SOURCE_SUFFIXES = (".tex", ".sty", ".sh", ".py")
-ACTIVE_SCAN_ROOTS = ("demo/", "lanepaper/", "tests/", "Makefile")
 
 
 def run_git(args):
