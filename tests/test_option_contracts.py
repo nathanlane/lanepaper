@@ -774,41 +774,53 @@ FOOTER_PROBE = (
     r"\makeatletter"
     r"\typeout{LNP_FOOT=\meaning\@oddfoot}"
     r"\typeout{LNP_CFOOT=\meaning\f@nch@ocf}"
+    r"\typeout{LNP_RULE=\headrulewidth}"
+    r"\typeout{LNP_WIDTHS=\the\headwidth/\the\textwidth}"
 )
 
 
-def read_footer(log_text):
-    """Return (active odd footer, fancyhdr centre footer) from a probe log."""
-    foot = re.search(r"^LNP_FOOT=(.*)$", log_text, re.M)
-    cfoot = re.search(r"^LNP_CFOOT=(.*)$", log_text, re.M)
-    assert foot and cfoot, "footer probe missing from log"
-    return foot.group(1), cfoot.group(1)
-
-
-def test_package_page_number_is_the_default_footer(tmp_path):
-    """The Package's plain style is active without the document selecting it."""
-    foot, cfoot = read_footer(probe(tmp_path, "default-page-style", FOOTER_PROBE))
-    assert "f@nch" in foot, foot
-    assert "lnp@pagenumber" in cfoot, cfoot
-
-
-def test_document_page_style_in_preamble_still_wins(tmp_path):
-    """A preamble \\pagestyle choice is not overridden by the Package default."""
+def footer_probe(tmp_path, name, preamble=""):
+    """Compile with `preamble` after the Package; return the footer probe values."""
     result, log_text = compile_latex(
         tmp_path,
-        "preamble-page-style",
+        name,
         r"""
         \documentclass[11pt]{article}
         \usepackage{lanepaper}
-        \pagestyle{empty}
+        %s
         \begin{document}
         %s
         Body.
         \end{document}
         """
-        % FOOTER_PROBE,
+        % (preamble, FOOTER_PROBE),
     )
     assert_compiles(result, log_text)
-    foot, cfoot = read_footer(log_text)
-    assert "f@nch" in foot, foot
-    assert "lnp@pagenumber" not in cfoot, cfoot
+    values = dict(re.findall(r"^LNP_(\w+)=(.*)$", log_text, re.M))
+    assert set(values) >= {"FOOT", "CFOOT", "RULE", "WIDTHS"}, values
+    return values
+
+
+def test_package_page_number_is_the_default_footer(tmp_path):
+    """The Package's plain style is active without the document selecting it."""
+    values = footer_probe(tmp_path, "default-page-style")
+    assert "f@nch" in values["FOOT"], values
+    assert "lnp@pagenumber" in values["CFOOT"], values
+
+
+def test_default_footer_follows_preamble_geometry(tmp_path):
+    """A preamble \\geometry change still sets the footer width."""
+    values = footer_probe(
+        tmp_path, "geometry-page-style", r"\geometry{textwidth=7in,hcentering}"
+    )
+    headwidth, textwidth = values["WIDTHS"].split("/")
+    assert headwidth == textwidth == "505.89pt", values
+
+
+@pytest.mark.parametrize("style", ["empty", "fancy"])
+def test_document_page_style_in_preamble_still_wins(tmp_path, style):
+    """A preamble \\pagestyle choice is not overridden by the Package default."""
+    values = footer_probe(tmp_path, f"preamble-{style}", rf"\pagestyle{{{style}}}")
+    assert "lnp@pagenumber" not in values["CFOOT"], values
+    if style == "fancy":
+        assert values["RULE"] == "0.4pt", values

@@ -1226,9 +1226,13 @@
   \renewcommand{\footrulewidth}{0pt}%
 }
 
-% Apply plain style as default
-%% FIX: the class selects plain before fancyhdr redefines it; reselect it here.
-\pagestyle{plain}
+% Apply plain style as default, unless the preamble chose a page style
+%% FIX: the class selects plain before fancyhdr redefines it. Reselect it at
+%% \begin{document}, so the footer width follows the final geometry.
+\let\lnp@classoddfoot\@oddfoot
+\AddToHook{begindocument}{%
+  \ifx\@oddfoot\lnp@classoddfoot\pagestyle{plain}\fi
+}
 
 % FOOTER SPACING HELPERS
 % Commands to adjust space when needed

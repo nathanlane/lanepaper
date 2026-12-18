@@ -310,8 +310,9 @@ The package redefines three page styles with `fancyhdr`:
 | `empty` | Nothing. |
 | `firstpage` | Nothing; the same as `empty`. |
 
-Loading the package selects `plain`. A `\pagestyle` set later in the preamble
-overrides it.
+At `\begin{document}` the package selects `plain`, unless the preamble chose a
+page style. Choose `fancy` in the preamble: `plain` and `fancy` share fancyhdr's
+settings, so selecting `plain` clears `fancy`'s default heads.
 
 | Command | Effect |
 |---|---|
