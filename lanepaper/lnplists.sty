@@ -90,100 +90,50 @@
 % STANDARD LIST CONFIGURATIONS
 % ==============================================================================
 
-% ITEMIZE CONFIGURATION (Butterick's professional bullets)
-\setlist[itemize,1]{
-  label=\lnp@bulletmark,                        % Professional gray bullet
+% SHARED SPACING KEYS (one definition, used by every list layer below)
+%% FIX: shared keys live in a custom key, not an all-level \setlist, so each list/level keeps exactly its v3 keys: level-4 lists still inherit, and a document's own \setlist[itemize]{...} cannot wipe them.
+\SetEnumitemKey{lnp@listbase}{%
+  labelindent=0pt,
+  labelsep=\lnp@listlabelsep,
+  itemsep=\lnp@listquarterquantum,
+  parsep=0pt,
+  partopsep=0pt
+}
+%% FIX: the 6 label calls below must stay \setlist* (append); unstarred \setlist replaces these level layers and was measured to shift leftmargin, topsep, labelsep and itemsep.
+\setlist[itemize,enumerate,1]{%
+  lnp@listbase,
   align=left,
   leftmargin=\lnp@listhangindent,
-  labelindent=0pt,
-  labelsep=\lnp@listlabelsep,
-  itemsep=\lnp@listquarterquantum,
-  parsep=0pt,
   topsep=\lnp@listhalfquantum,
-  partopsep=0pt,
   itemindent=0pt,
   listparindent=\parindent,
   before={\vspace{-\parskip}},
   after={\vspace{-\parskip}}
 }
-
-% Secondary level - refined bullet
-\setlist[itemize,2]{
-  label=\lnp@refineddash,                       % En-dash for hierarchy
+\setlist[itemize,enumerate,2,3]{%
+  lnp@listbase,
   leftmargin=\lnp@listnestedindent,
-  labelindent=0pt,
-  labelsep=\lnp@listlabelsep,
-  itemsep=\lnp@listquarterquantum,
-  parsep=0pt,
-  topsep=\lnp@listquarterquantum,
-  partopsep=0pt
+  topsep=\lnp@listquarterquantum
 }
 
-% Tertiary level - smaller bullet
-\setlist[itemize,3]{
-  label=\lnp@refinedbullet,
-  leftmargin=\lnp@listnestedindent,
-  labelindent=0pt,
-  labelsep=\lnp@listlabelsep,
-  itemsep=\lnp@listquarterquantum,
-  parsep=0pt,
-  topsep=\lnp@listquarterquantum,
-  partopsep=0pt
-}
+% ITEMIZE LABELS (Butterick's professional bullets)
+\setlist*[itemize,1]{label=\lnp@bulletmark}         % Professional gray bullet
+\setlist*[itemize,2]{label=\lnp@refineddash}        % En-dash for hierarchy
+\setlist*[itemize,3]{label=\lnp@refinedbullet}      % Smaller bullet
 
-% ENUMERATE CONFIGURATION (Hochuli's oldstyle numerals)
-\setlist[enumerate,1]{
-  label=\oldstylenums{\arabic*.},              % Oldstyle figures with period
-  align=left,                                   % Left-align numbers
-  widest=99,                                    % Reserve space for 2 digits
-  leftmargin=\lnp@listhangindent,
-  labelindent=0pt,
-  labelsep=\lnp@listlabelsep,
-  itemsep=\lnp@listquarterquantum,
-  parsep=0pt,
-  topsep=\lnp@listhalfquantum,
-  partopsep=0pt,
-  itemindent=0pt,
-  listparindent=\parindent,
-  before={\vspace{-\parskip}},
-  after={\vspace{-\parskip}}
-}
+% ENUMERATE LABELS (Hochuli's oldstyle numerals)
+% Level 1: oldstyle figures with period; widest=99 reserves space for 2 digits
+\setlist*[enumerate,1]{label=\oldstylenums{\arabic*.},widest=99}
+\setlist*[enumerate,2]{label=\alph*)}               % Lowercase letter with paren
+\setlist*[enumerate,3]{label=\roman*.}              % Lowercase roman with period
 
-% Secondary enumeration with lowercase letters
-\setlist[enumerate,2]{
-  label=\alph*),                                % Lowercase letter with paren
-  leftmargin=\lnp@listnestedindent,
-  labelindent=0pt,
-  labelsep=\lnp@listlabelsep,
-  itemsep=\lnp@listquarterquantum,
-  parsep=0pt,
-  topsep=\lnp@listquarterquantum,
-  partopsep=0pt
-}
-
-% Tertiary enumeration with roman numerals
-\setlist[enumerate,3]{
-  label=\roman*.,                               % Lowercase roman with period
-  leftmargin=\lnp@listnestedindent,
-  labelindent=0pt,
-  labelsep=\lnp@listlabelsep,
-  itemsep=\lnp@listquarterquantum,
-  parsep=0pt,
-  topsep=\lnp@listquarterquantum,
-  partopsep=0pt
-}
-
-% DESCRIPTION LIST CONFIGURATION
+% DESCRIPTION LIST CONFIGURATION (all nesting levels)
 % Professional hanging format for term definitions
-\setlist[description]{
+\setlist[description]{%
+  lnp@listbase,
   font=\normalfont\scshape\color{lnp@paragraphcolor}, % Small caps terms
-  labelindent=0pt,
-  labelsep=\lnp@listlabelsep,
   leftmargin=\lnp@listhangindent,
-  itemsep=\lnp@listquarterquantum,
-  parsep=0pt,
   topsep=\lnp@listhalfquantum,
-  partopsep=0pt,
   before={\vspace{-\parskip}},
   after={\vspace{-\parskip}}
 }
@@ -205,11 +155,8 @@
 % This prevents "missing \item" errors when using \paragraph commands
 
 % Ensure list environments work properly with other environments
-\AtBeginEnvironment{itemize}{\parindent=0pt\@afterindentfalse}
-\AtBeginEnvironment{enumerate}{\parindent=0pt\@afterindentfalse}
-\AtBeginEnvironment{description}{\parindent=0pt\@afterindentfalse}
-
-% First paragraph after lists is flush left
-\AtEndEnvironment{itemize}{\@afterindentfalse}
-\AtEndEnvironment{enumerate}{\@afterindentfalse}
-\AtEndEnvironment{description}{\@afterindentfalse}
+\AtBeginEnvironment{itemize}{\parindent=0pt}
+\AtBeginEnvironment{enumerate}{\parindent=0pt}
+\AtBeginEnvironment{description}{\parindent=0pt}
+%% FIX (#109): \AtEndEnvironment{\@afterindentfalse} hooks removed; a local
+%% \let inside the list group never reached the next paragraph (measured).

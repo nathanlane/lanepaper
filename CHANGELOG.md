@@ -4,6 +4,79 @@ All notable changes to the `lanepaper` package and repository are documented her
 
 ## Unreleased
 
+### 2026-12-18
+
+- **Harness ignores stale root build files (#107).** `tests/run-tests.sh`
+  and `tests/test-bibliography.sh` no longer put the repository root on
+  `TEXINPUTS` or `BIBINPUTS`. Before the first pass the temporary run directory
+  has no `.aux`, `.toc` or `.lof`, so LaTeX read a same-named stale file left
+  in the root by a manual build. `tests/README.md` notes that fixtures resolve
+  inputs only through `lanepaper/` and `demo/`. Tests only: no package change
+  and none of the four accepted behaviour changes.
+- **Invariant and runtime contract tests (#114).** Two static guards now
+  enforce `CONVENTIONS.md`: no live `\makeatletter`/`\makeatother` in any
+  `lanepaper/*.sty` (§6), and exactly one `\ProvidesPackage` stamp per module
+  with one shared date and version (§11); both strip TeX comments and are
+  mutation-tested on temporary files. Runtime tests cover `[nocolor]` (the
+  three RGB palette entries become distinct greys) and the `longtable` and
+  `hyperref` load hooks in both load orders. The robustness fixture drops a
+  stale `\pdfstringdefDisableCommands` comment. Tests only: no package change
+  and none of the four accepted behaviour changes.
+- **Factual drift corrected (#113).** `lanepaper.sty` section headers now run
+  `I.`–`XII.` without a duplicate `VIII.`; the caption, `\fboxrule` and
+  `\tightpar` comments describe what the code does; the closing banner names
+  `LANEPAPER.STY` and the stale `Version: 1.3` footer is gone. The
+  `lnpfonts.sty` scaling-factor comment, the `build.lua` source-file comment,
+  `CONVENTIONS.md` §1, the `README.md` status line (`v3.0.0`) and the demo
+  preamble header follow. The demo uses `$...$` for inline math. The
+  retired-name test now matches case-insensitively. No rendering change and
+  none of the four accepted behaviour changes.
+- **Obsolete font loads removed (#112).** `lnpfonts.sty` no longer loads
+  `inputenc` or `textcomp`; the LaTeX2e kernel has provided UTF-8 input and
+  TS1 symbols since before the `2020/10/01` format floor. A document that
+  loads `biblatex` before `lanepaper` no longer gets `Load 'inputenc' before
+  biblatex`, so the manual-contract fixture drops its workaround. The engine
+  guard text, `README.md` and `CONVENTIONS.md` dependency lists follow. No
+  rendering change and none of the four accepted behaviour changes.
+- **Macro hygiene (#111).** `\arraystretch`, `\monospacescale`,
+  `\mathscale` and the private `\lnp@titlesc` are no longer robustified, so
+  the numeric macros expand to their values inside `\protected@edef`;
+  `lnpfonts.sty` drops its now-empty `ROBUSTNESS` block and its `etoolbox`
+  load. The saved footnote command is now the private `\lnp@oldfootnote`,
+  copied with `\NewCommandCopy`, so a robust or optional-argument `\footnote`
+  defined by another package is kept intact. No rendering change.
+  **Behaviour change:** the undocumented global `\oldfootnote` is removed.
+  **Behaviour change:** `\paragraphsc` no longer emits a stray interword
+  space (3.59302pt at 11pt) when called in horizontal mode.
+- **Internal duplication removed (#110).** The main footnote layout lives
+  once in `\lnp@setmainfootnotes`, run at load time and by
+  `\titlefootnotereset`. `\articletitlefootnote` and
+  `\articletitlecompactfootnote` delegate to their base title commands,
+  `\articlekeywords` and `\articlejel` share `\lnp@titlemeta`, `quote` and
+  `quotation` share `\lnp@beginquote`/`\lnp@endquote`, and the `enumitem`
+  lists take their shared spacing keys from one custom key, `lnp@listbase`,
+  with labels appended by `\setlist*`. Each list level keeps its previous
+  keys, so level-4 lists and a document's own `\setlist[itemize]{...}`
+  behave as before. No rendering change. **Behaviour change:** `\titlefootnotesetup` no longer
+  overwrites `\@makefntext`, so a document that redefined it keeps its own
+  version for title-page notes until `\titlefootnotereset` restores
+  Lanepaper's main footnote style.
+- **Inert hooks and duplicate assignments removed (#109).** The
+  `\@afterindentfalse` end-of-environment hooks (they never changed the next
+  paragraph's indent), the duplicate `\@secpenalty`, `\titlespacing*{\section}`
+  and load-time display-math skips, and the bibliography-detection log
+  messages are gone. `\jot` is now set once to `0.75` quanta (9.9pt) and
+  `\exhyphenpenalty` once to 2000, the values that shipped. No rendering
+  change. **Behaviour change:** both `begindocument` hooks are removed, so
+  `\jot`, `\hyphenpenalty` and `\exhyphenpenalty` set in the preamble or by a
+  later package after `\usepackage{lanepaper}` now take effect instead of being
+  overwritten or incremented at `\begin{document}`.
+- **Test harness isolation (#108).** `tests/run-tests.sh` and
+  `tests/test-bibliography.sh` now compile in a `mktemp -d` directory removed
+  on exit, so a failing fixture no longer leaves auxiliary files in the
+  repository root; the hardcoded cleanup lists are gone. The pytest compile
+  helpers live once in `tests/tex_helpers.py`. No package or rendering change.
+
 ## v3.0.0 — 2026-08-31
 
 A deliberate breaking contraction. Lanepaper v3 is a typography package, not a

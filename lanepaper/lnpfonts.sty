@@ -22,12 +22,11 @@
 % ==============================================================================
 
 \ProvidesPackage{lnpfonts}[2026/08/31 v3.0.0 Font System Configuration]
-\RequirePackage{etoolbox} % for \robustify (#55)
 
 % FONT ENCODING AND BASE CONFIGURATION
 % UTF-8 support with T1 encoding for proper character handling
 \RequirePackage[T1]{fontenc}
-\RequirePackage[utf8]{inputenc}
+%% FIX: the 2020/10/01 kernel floor already provides UTF-8 input and TS1 symbols.
 
 % PRIMARY TEXT FONT
 % TeX Gyre Pagella - Enhanced Palatino with superior small caps
@@ -44,12 +43,6 @@
 \RequirePackage{newpxmath}
 \RequirePackage[cal=boondoxo,bb=boondox,frak=boondox]{mathalfa}
 
-% SUPPORTING PACKAGES
-%% FIX (#29): microtype owns tracking; its standalone letterspace package must
-%% not be co-loaded. The deleted font-feature module was the only consumer of
-%% scalefnt and textcase.
-\RequirePackage{textcomp}     % For improved monospace characters
-
 % FONT CHARACTERISTICS (for reference)
 % Pagella characteristics:
 % - Larger x-height than original Palatino
@@ -58,17 +51,9 @@
 % - Excellent oldstyle figures
 
 % SCALING FACTORS
-% These can be customized before loading lanepaper
+% Informational constants (not read by zi4 or newpxmath above; retained for
+% v3 compatibility)
 \providecommand{\monospacescale}{0.96}   % Inconsolata scaling
 \providecommand{\mathscale}{1.0}         % Math font scaling
-
-% ==============================================================================
-% ROBUSTNESS (#55)
-% ==============================================================================
-% Every public macro defined above is made robust for moving arguments
-% (section titles, captions, marks, the .aux round-trip) via etoolbox
-% \robustify, which applies e-TeX \protected. Definitions stay \newcommand
-% so a name collision with another package still errors at load time.
-% \ifdefmacro skips names that resolve to registers in this load order.
-\ifdefmacro{\monospacescale}{\robustify{\monospacescale}}{}
-\ifdefmacro{\mathscale}{\robustify{\mathscale}}{}
+%% FIX (#111): numeric factors stay un-protected so they expand to their
+%% values; with no robustified macros left, this module has no ROBUSTNESS block.

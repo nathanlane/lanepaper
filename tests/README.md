@@ -42,6 +42,7 @@ tests/
 ├── test_option_contracts.py    # package and document contracts
 ├── test_measured_values.py     # computed TeX dimensions
 ├── test_engine_guard.py        # the pdfTeX-only guard, incl. xelatex/lualatex
+├── tex_helpers.py              # shared compile helpers (not collected)
 ├── fixtures/                   # 20 .tex documents, compiled by run-tests.sh
 ├── compilation/                # generated PDFs and logs (git-ignored)
 └── visual/output/              # rendered pages for manual comparison
@@ -88,6 +89,9 @@ exercises everything tells you nothing about what broke.
 Fixtures that need the demo's bibliography or preamble use `\input{preamble.tex}`
 and rely on `TEXINPUTS` covering `./lanepaper` and `./demo`, which the Makefile
 and the harness both set.
+The harness compiles each fixture in a temporary directory and resolves inputs
+only through `TEXINPUTS` (`lanepaper/`, `demo/`), so explicitly relative `./`
+paths are not supported.
 
 ## Visual checks
 
