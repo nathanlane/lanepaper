@@ -770,7 +770,6 @@ def test_hyperref_hook_applies_default_link_colors_in_either_order(tmp_path, ord
     assert "LNP_LINKCOLOR=lnp@linknavy\n" in log_text
 
 
-
 FOOTER_PROBE = (
     r"\makeatletter"
     r"\typeout{LNP_FOOT=\meaning\@oddfoot}"
