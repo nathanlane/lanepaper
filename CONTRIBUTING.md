@@ -130,10 +130,12 @@ To prove that rendering did or did not change, compare page by page:
 ```bash
 pdftoppm -r 150 -png before.pdf a/p
 pdftoppm -r 150 -png after.pdf  b/p
+ls a | wc -l; ls b | wc -l   # page counts must match
 for f in a/*.png; do compare -metric AE "$f" "b/$(basename $f)" null: 2>&1; done
 ```
 
-Then crop and look at every page that differs.
+Different page counts are a change.
+Otherwise, crop and look at every page that differs.
 A total alone has passed for "no change" here before, and been wrong.
 
 ## Source style
