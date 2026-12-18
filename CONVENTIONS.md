@@ -24,8 +24,7 @@ format-native; the entry point declares it.
 
 Options are `\newif` + `\DeclareOption` + `\ProcessOptions`: the 2 option
 flags are declared at `lanepaper/lanepaper.sty:116-117` and the options
-themselves at `119-120`. (The file holds 7 `\newif` in total; the other 5 are
-internal state, not options.) Guards are `\@ifpackageloaded` and
+themselves at `119-120`. Guards are `\@ifpackageloaded` and
 `\@ifundefined`.
 
 The l3build question is settled and is not reopened here: see
