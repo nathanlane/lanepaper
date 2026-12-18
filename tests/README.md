@@ -89,6 +89,9 @@ exercises everything tells you nothing about what broke.
 Fixtures that need the demo's bibliography or preamble use `\input{preamble.tex}`
 and rely on `TEXINPUTS` covering `./lanepaper` and `./demo`, which the Makefile
 and the harness both set.
+The harness compiles each fixture in a temporary directory and resolves inputs
+only through `TEXINPUTS` (`lanepaper/`, `demo/`), so explicitly relative `./`
+paths are not supported.
 
 ## Visual checks
 

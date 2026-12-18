@@ -113,8 +113,11 @@ main() {
 
     # FIX: export search paths once: the run directory first, so fresh .aux
     # files win, then absolute repository paths for the package and demo.
-    export TEXINPUTS=".:$PROJECT_ROOT:$PROJECT_ROOT/lanepaper:$PROJECT_ROOT/demo:${TEXINPUTS:-}"
-    export BIBINPUTS=".:$PROJECT_ROOT:$PROJECT_ROOT/demo:${BIBINPUTS:-}"
+    # The repository root is left out on purpose: before the first pass the
+    # work directory has no .aux, .toc or .lof, so LaTeX would read a stale
+    # same-named file left in the root by a manual build.
+    export TEXINPUTS=".:$PROJECT_ROOT/lanepaper:$PROJECT_ROOT/demo:${TEXINPUTS:-}"
+    export BIBINPUTS=".:$PROJECT_ROOT/demo:${BIBINPUTS:-}"
 
     WORK_DIR="$(mktemp -d)"
     trap 'rm -rf "$WORK_DIR"' EXIT
