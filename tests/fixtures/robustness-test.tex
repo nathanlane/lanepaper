@@ -2,10 +2,9 @@
 % Robustness contract (#55): formatting must survive moving arguments —
 % section titles (toc + PDF bookmarks), captions (lof), and the .aux
 % round-trip. Since v3 (issue #84) removed the generic inline API, this
-% exercises the retained formatting surface (\textsc, \textbf, \emph, \textit)
-% and the package's \pdfstringdefDisableCommands bookmark degradation. The
-% harness compiles this twice, so a fragile macro that corrupts the .aux fails
-% the second pass.
+% exercises the retained formatting surface (\textsc, \textbf, \emph, \textit).
+% The harness compiles this twice, so a fragile macro that corrupts the .aux
+% fails the second pass.
 \usepackage{lanepaper}
 \usepackage{hyperref}
 
