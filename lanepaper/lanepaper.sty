@@ -798,35 +798,17 @@
 %% fully document-owned (ADR-0003 rule 3).
 
 % ==============================================================================
-% QUANTUM-SPACED TABLE ROW SYSTEM
+% TABLE ROW AND RULE SPACING
 % ==============================================================================
-%
-% Implements quantum-multiple spacing for tables following professional
-% typography standards. Tables keep a consistent vertical rhythm
-% through precise row height control.
-%
-% KEY PRINCIPLES:
-%% FIX: rows do not align to a 13.2pt baseline (baseline is 16.32pt);
-%   - Table row heights derive from \arraystretch × the 16.32pt baseline
-%   - Multiple grid alignment options for different table densities
-%   - Maintains compatibility with regression tables and academic formats
-%   - Works seamlessly with booktabs for professional appearance
-%
-% REFERENCES:
-%   - Hochuli, J. (1987). Grid systems in typography
-%   - Müller-Brockmann, J. (1981). Grid Systems in Graphic Design
-%   - Professional typography standards for academic tables
-%
-% ------------------------------------------------------------------------------
 
 % Cleveref configuration and reference wrappers removed in v3 (issue #84);
 % cross-references are document-owned (ADR-0003 rule 3). \ref/\eqref untouched.
 
 % BOOKTABS, ARRAY, AND LONGTABLE CONFIGURATION
-% Configure table packages after loading
-\setlength{\aboverulesep}{0pt}          % Remove space above booktabs rules
-\setlength{\belowrulesep}{0pt}          % Remove space below booktabs rules
-\setlength{\extrarowheight}{2.2pt}       % Extra row height; standard row measures 21.8pt (\arraystretch 1.2 × 16.32pt baseline + 2.2pt), not 13.2pt
+%% FIX (#131): give rules their own clearance and remove padding above every row.
+\setlength{\aboverulesep}{0.30\lnp@gridunit} % 3.96pt above booktabs rules
+\setlength{\belowrulesep}{0.35\lnp@gridunit} % 4.62pt below booktabs rules
+\setlength{\extrarowheight}{0pt}
 %% Issue #48: longtable typography, applied only if the document loaded it.
 %% \LTcapwidth is longtable's own length, so setting it unguarded is an
 %% undefined control sequence for any document that does not load longtable.
@@ -843,8 +825,10 @@
 %% document writes for itself.
 
 % PROFESSIONAL TABLE DEFAULTS
-% Global settings for all tables (can be overridden locally)
-\renewcommand{\arraystretch}{1.2}       % Standard grid alignment by default
+% Global settings for tables and mathematical arrays (can be overridden locally).
+% Ordinary body-size row struts measure 17.63pt (1.08 × 16.32pt);
+% tall cells can increase the actual row height.
+\renewcommand{\arraystretch}{1.08}
 \setlength{\tabcolsep}{8pt}             % Professional column spacing
 
 %% FIX (#85, ADR-0006): the grid-aligned image system (\roundtogrid,
@@ -1345,7 +1329,7 @@
 \ifdefmacro{\footnote}{\robustify{\footnote}}{}
 \ifdefmacro{\multiplefootnotes}{\robustify{\multiplefootnotes}}{}
 %% FIX (#111): \arraystretch is likewise NOT robustified; it is a numeric
-%% value that \protected@edef must expand to 1.2, as with \thefootnote.
+%% value that \protected@edef must expand to 1.08, as with \thefootnote.
 \ifdefmacro{\tightpar}{\robustify{\tightpar}}{}
 \ifdefmacro{\loosepar}{\robustify{\loosepar}}{}
 \ifdefmacro{\riverlesspar}{\robustify{\riverlesspar}}{}

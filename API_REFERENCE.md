@@ -274,8 +274,9 @@ caption typography and leaves placement to the document.
   a period: "Table 1." The spacing assumes table captions above the table and
   figure captions below the figure.
 - The package loads `array` and `booktabs`. Use booktabs rules and no vertical rules.
-  The package sets a default `\arraystretch`; for denser or looser rows, set
-  your own inside the float with `\renewcommand{\arraystretch}{...}`.
+  The default `\arraystretch` is 1.08 for tables and mathematical arrays.
+  Booktabs rules have their own clearance. For denser or looser rows, set
+  your own stretch inside the float with `\renewcommand{\arraystretch}{...}`.
 
 #### `lanepaperfigurenotes` environment
 Notes under a figure, placed after `\caption`. Sets the notes in

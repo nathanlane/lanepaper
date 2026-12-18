@@ -629,7 +629,7 @@ def test_numeric_macros_stay_expandable(tmp_path):
         \makeatother
         """,
     )
-    assert "LNP_AS=macro:->1.2\n" in log_text
+    assert "LNP_AS=macro:->1.08\n" in log_text
     for label in ("MS", "MA"):
         meaning = re.search(rf"LNP_{label}=([^\n]+)", log_text).group(1)
         assert "macro:->" in meaning and "protected" not in meaning, meaning

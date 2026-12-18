@@ -137,6 +137,44 @@ def test_measured_jot_is_9pt9(tmp_path):
     assert abs(pt(values["JOT"]) - 9.9) < 0.01
 
 
+def test_measured_table_defaults_and_local_row_stretch(tmp_path):
+    result, log_text = compile_latex(
+        tmp_path,
+        "measure-table-spacing",
+        r"""
+        \documentclass[11pt]{article}
+        \usepackage{lanepaper}
+        \newcommand{\ProbeRow}[1]{%
+          \setbox0=\hbox{\begin{tabular}{c}\relax\end{tabular}}%
+          \typeout{LNP-#1-ROW=\the\dimexpr\ht0+\dp0\relax}%
+          \typeout{LNP-#1-STRETCH=\arraystretch}}
+        \begin{document}
+        \typeout{LNP-EXTRA=\the\extrarowheight}
+        \typeout{LNP-ABOVE=\the\aboverulesep}
+        \typeout{LNP-BELOW=\the\belowrulesep}
+        \ProbeRow{DEFAULT}
+        {\renewcommand{\arraystretch}{0.9}\ProbeRow{LOCAL}}
+        \ProbeRow{AFTER}
+        Text.
+        \end{document}
+        """,
+    )
+    assert_compiles(result, log_text)
+    for label, expected in (
+        ("EXTRA", 0.0),
+        ("ABOVE", 3.96),
+        ("BELOW", 4.62),
+        ("DEFAULT-ROW", 17.63),
+        ("LOCAL-ROW", 14.69),
+        ("AFTER-ROW", 17.63),
+    ):
+        match = re.search(rf"LNP-{label}=([\d.]+)pt", log_text)
+        assert match, log_text
+        assert float(match.group(1)) == pytest.approx(expected, abs=0.01)
+    for label, expected in (("DEFAULT", "1.08"), ("LOCAL", "0.9"), ("AFTER", "1.08")):
+        assert f"LNP-{label}-STRETCH={expected}\n" in log_text
+
+
 def test_measured_footnotes_in_body_title_and_reset(tmp_path):
     result, log_text = compile_latex(
         tmp_path,

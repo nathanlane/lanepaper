@@ -37,6 +37,8 @@ Install it from this repository until a CTAN release is announced.
 - Styled standard sectioning commands, lists, quotations, figures, tables, and
   footnotes. Notes use hanging text, 12pt leading and extra clearance
   between successive notes. Title notes retain symbol marks.
+- Tables use compact ordinary rows and dedicated clearance around booktabs
+  rules. Local stretch settings remain available.
 - A small title-page family for article title, author, date, abstract, keyword,
   and JEL metadata.
 - A 13.2pt internal spacing quantum and 16.32pt body leading, used as
