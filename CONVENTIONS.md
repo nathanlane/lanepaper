@@ -205,7 +205,9 @@ with another package still errors at load time — and every module ends with a
 `\protected`) to each public macro, guarded by `\ifdefmacro` for names that
 resolve to registers in some load orders. A new public macro is not done until
 its name is in that block. Re-measure the active set rather than copying a
-historical count.
+historical count. Macros that must stay expandable (`\thefootnote`,
+`\arraystretch`, and numeric scale-factor constants) are deliberately left out
+of the block, and a module with no robustified macros omits it.
 
 Robustness does not make formatting valid inside PDF bookmark strings. A
 `\pdfstringdefDisableCommands` block used to supply plain-text fallbacks;
