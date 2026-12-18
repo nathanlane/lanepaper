@@ -111,7 +111,7 @@
 }{%
   \endlist
   \vspace{\lnp@gridunit}%     % 1 quantum after
-  \@afterindentfalse%                       % No indent after quote
+  %% FIX (#109): inert \@afterindentfalse removed (local to the group).
 }
 
 % EXTENDED QUOTATION
@@ -133,5 +133,5 @@
 }{%
   \endlist
   \vspace{\lnp@gridunit}%
-  \@afterindentfalse%
+  %% FIX (#109): inert \@afterindentfalse removed (local to the group).
 }
