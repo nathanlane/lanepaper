@@ -6,6 +6,16 @@ All notable changes to the `lanepaper` package and repository are documented her
 
 ### 2026-12-18
 
+- **Inert hooks and duplicate assignments removed (#109).** The
+  `\@afterindentfalse` end-of-environment hooks (they never changed the next
+  paragraph's indent), the duplicate `\@secpenalty`, `\titlespacing*{\section}`
+  and load-time display-math skips, and the bibliography-detection log
+  messages are gone. `\jot` is now set once to `0.75` quanta (9.9pt) and
+  `\exhyphenpenalty` once to 2000, the values that shipped. No rendering
+  change. **Behaviour change:** both `begindocument` hooks are removed, so
+  `\jot`, `\hyphenpenalty` and `\exhyphenpenalty` set in the preamble or by a
+  later package after `\usepackage{lanepaper}` now take effect instead of being
+  overwritten or incremented at `\begin{document}`.
 - **Test harness isolation (#108).** `tests/run-tests.sh` and
   `tests/test-bibliography.sh` now compile in a `mktemp -d` directory removed
   on exit, so a failing fixture no longer leaves auxiliary files in the
