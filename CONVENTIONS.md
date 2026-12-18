@@ -35,8 +35,8 @@ for packaging; GitHub release mechanics are manual; pytest is the test harness.
 ## 2. Engine
 
 **pdfLaTeX only.** The font stack is 8-bit and pdfTeX-shaped — T1 `fontenc`,
-`utf8` `inputenc`, `newpxmath`, `mathalfa`, `zi4`, Type1 `tgpagella` — with no
-`fontspec` path, and `microtype` font expansion is unsupported on XeTeX.
+`newpxmath`, `mathalfa`, `zi4`, Type1 `tgpagella` — with no `fontspec` path,
+and `microtype` font expansion is unsupported on XeTeX.
 
 The single entry point (`lanepaper`) carries an engine guard that stops the run
 with one `\PackageError` naming the package. Do not add a compatibility layer
@@ -106,7 +106,7 @@ fallbacks from `lnpheadings` and `lnplists` and the option-flag shims from
 |---|---|---|
 | `lnpdimensions.sty` | Page geometry, the spacing quantum, and block quotations | geometry |
 | `lnpcolors.sty` | Semantic colour palette | xcolor |
-| `lnpfonts.sty` | Font System Configuration | amsmath, amssymb, boondox fonts, fontenc, inputenc, mathalfa, newpxmath, textcomp, tgpagella, zi4 |
+| `lnpfonts.sty` | Font System Configuration | amsmath, amssymb, boondox fonts, fontenc, mathalfa, newpxmath, tgpagella, zi4 |
 | `lnpheadings.sty` | Heading Typography System | etoolbox, lnpcolors, lnpdimensions, titlesec |
 | `lnplists.sty` | List Typography System | enumitem, etoolbox, graphicx, lnpcolors, lnpdimensions |
 | `lnpmicrotype.sty` | Microtype Configuration | microtype |
