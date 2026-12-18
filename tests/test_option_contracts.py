@@ -831,3 +831,26 @@ def test_page_style_chosen_before_the_package_still_wins(tmp_path):
     """\\pagestyle{empty} before \\usepackage keeps the page unnumbered."""
     values = footer_probe(tmp_path, "early-empty", before=r"\pagestyle{empty}")
     assert values["FOOT"] == r"macro:->", values
+
+
+def test_custom_style_with_plain_footer_still_wins(tmp_path):
+    """A style that keeps the class's plain footer but adds a head is kept."""
+    values = footer_probe(
+        tmp_path,
+        "custom-running-head",
+        before=r"\makeatletter\def\ps@running{\def\@oddhead{Running}}"
+        r"\makeatother\pagestyle{running}",
+    )
+    assert "f@nch" not in values["FOOT"], values
+
+
+def test_earlier_fancyhdr_plain_is_not_run_at_load(tmp_path):
+    """A fancyhdr plain defined before the Package does not fix the width early."""
+    values = footer_probe(
+        tmp_path,
+        "early-fancyhdr-plain",
+        preamble=r"\geometry{textwidth=7in,hcentering}\pagestyle{plain}",
+        before=r"\usepackage{fancyhdr}\fancypagestyle{plain}{\fancyhf{}}",
+    )
+    assert values["WIDTHS"] == "505.89pt/505.89pt", values
+

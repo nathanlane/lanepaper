@@ -1204,8 +1204,18 @@
 }
 
 % PAGE STYLE DEFINITIONS
-% Record the class's plain footer before plain is redefined below
-\begingroup\ps@plain\global\let\lnp@classplainfoot\@oddfoot\endgroup
+% Record the class's plain heads and feet before plain is redefined below.
+% A plain that fancyhdr already defines is not run: that would fix \headwidth
+% before the document's own geometry.
+\@ifundefined{f@nch@ps@plain-is-fancyhdr}{%
+  \begingroup
+    \ps@plain
+    \global\let\lnp@plainoddhead\@oddhead
+    \global\let\lnp@plainevenhead\@evenhead
+    \global\let\lnp@plainoddfoot\@oddfoot
+    \global\let\lnp@plainevenfoot\@evenfoot
+  \endgroup
+}{}
 
 % Plain style for normal pages (numbered)
 \fancypagestyle{plain}{%
@@ -1234,7 +1244,15 @@
 %% \begin{document}, so the footer width follows the final geometry and any
 %% other page style the document chose, before or after loading, stands.
 \AddToHook{begindocument}{%
-  \ifx\@oddfoot\lnp@classplainfoot\pagestyle{plain}\fi
+  \ifx\@oddhead\lnp@plainoddhead
+    \ifx\@evenhead\lnp@plainevenhead
+      \ifx\@oddfoot\lnp@plainoddfoot
+        \ifx\@evenfoot\lnp@plainevenfoot
+          \pagestyle{plain}%
+        \fi
+      \fi
+    \fi
+  \fi
 }
 
 % FOOTER SPACING HELPERS
