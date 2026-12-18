@@ -6,6 +6,10 @@ All notable changes to the `lanepaper` package and repository are documented her
 
 ### 2026-12-18
 
+- **Docs aligned with #107.** `TROUBLESHOOTING.md` describes `\tightpar` as
+  more permissive line breaking, `CONVENTIONS.md` §6 and §11 name the tests
+  that enforce them, and `API_REFERENCE.md` notes that only
+  `\titlefootnotereset` restores `\@makefntext`. Docs only.
 - **Harness ignores stale root build files (#107).** `tests/run-tests.sh`
   and `tests/test-bibliography.sh` no longer put the repository root on
   `TEXINPUTS` or `BIBINPUTS`. Before the first pass the temporary run directory
