@@ -91,10 +91,10 @@
 
 %% FIX (#85): \lnp@quotegray moved to lnpcolors, the palette's owner.
 
-% STANDARD BLOCK QUOTE
-% For quotations without paragraph breaks
-%% FIX: Use \list with \endlist so quote environments close correctly.
-\renewenvironment{quote}{%
+% SHARED BLOCK QUOTE BODY
+%% FIX: quote and quotation shared a verbatim \list body; #1 is the only
+%% difference (\listparindent). \list/\endlist so environments close correctly.
+\newcommand{\lnp@beginquote}[1]{%
   \vspace{\lnp@gridunit}%     % 1 quantum before
   \list{}{%
     \setlength{\leftmargin}{2\lnp@gridunit}%       % 2 quanta (Pagella proportion)
@@ -103,35 +103,22 @@
     \setlength{\partopsep}{0pt}%
     \setlength{\parsep}{0.5\lnp@gridunit}%            % 0.5 units between paragraphs
     \setlength{\itemsep}{0pt}%
-    \setlength{\listparindent}{\parindent}%
+    \setlength{\listparindent}{#1}%
     \fontsize{10.5}{13.2}\selectfont%      % 95% size, same leading
     \color{lnp@quotegray}%                     % 15% gray for subtle distinction
   }%
   \item\relax
-}{%
+}
+\newcommand{\lnp@endquote}{%
   \endlist
   \vspace{\lnp@gridunit}%     % 1 quantum after
   %% FIX (#109): inert \@afterindentfalse removed (local to the group).
 }
 
+% STANDARD BLOCK QUOTE
+% For quotations without paragraph breaks
+\renewenvironment{quote}{\lnp@beginquote{\parindent}}{\lnp@endquote}
+
 % EXTENDED QUOTATION
-% For quotations with multiple paragraphs
-\renewenvironment{quotation}{%
-  \vspace{\lnp@gridunit}%
-  \list{}{%
-    \setlength{\leftmargin}{2\lnp@gridunit}%
-    \setlength{\rightmargin}{2\lnp@gridunit}%
-    \setlength{\topsep}{0pt}%
-    \setlength{\partopsep}{0pt}%
-    \setlength{\parsep}{0.5\lnp@gridunit}%
-    \setlength{\itemsep}{0pt}%
-    \setlength{\listparindent}{\lnp@gridunit}%    % Maintain paragraph indent
-    \fontsize{10.5}{13.2}\selectfont%
-    \color{lnp@quotegray}%
-  }%
-  \item\relax
-}{%
-  \endlist
-  \vspace{\lnp@gridunit}%
-  %% FIX (#109): inert \@afterindentfalse removed (local to the group).
-}
+% For quotations with multiple paragraphs (maintain paragraph indent)
+\renewenvironment{quotation}{\lnp@beginquote{\lnp@gridunit}}{\lnp@endquote}

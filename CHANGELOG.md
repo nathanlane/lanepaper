@@ -6,6 +6,19 @@ All notable changes to the `lanepaper` package and repository are documented her
 
 ### 2026-12-18
 
+- **Internal duplication removed (#110).** The main footnote layout lives
+  once in `\lnp@setmainfootnotes`, run at load time and by
+  `\titlefootnotereset`. `\articletitlefootnote` and
+  `\articletitlecompactfootnote` delegate to their base title commands,
+  `\articlekeywords` and `\articlejel` share `\lnp@titlemeta`, `quote` and
+  `quotation` share `\lnp@beginquote`/`\lnp@endquote`, and the `enumitem`
+  lists take their shared spacing keys from one custom key, `lnp@listbase`,
+  with labels appended by `\setlist*`. Each list level keeps its previous
+  keys, so level-4 lists and a document's own `\setlist[itemize]{...}`
+  behave as before. No rendering change. **Behaviour change:** `\titlefootnotesetup` no longer
+  overwrites `\@makefntext`, so a document that redefined it keeps its own
+  version for title-page notes until `\titlefootnotereset` restores
+  Lanepaper's main footnote style.
 - **Inert hooks and duplicate assignments removed (#109).** The
   `\@afterindentfalse` end-of-environment hooks (they never changed the next
   paragraph's indent), the duplicate `\@secpenalty`, `\titlespacing*{\section}`
