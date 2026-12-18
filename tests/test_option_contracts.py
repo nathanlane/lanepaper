@@ -576,3 +576,79 @@ def test_preamble_overrides_survive_begin_document(tmp_path):
     assert values["HYPH"] == "400"
     assert values["EXHYPH"] == "500"
     assert values["JOT"] == "4.0pt"
+
+
+def test_numeric_macros_stay_expandable(tmp_path):
+    # %% FIX (#111): \arraystretch, \monospacescale and \mathscale are numeric
+    # values, so \protected@edef must expand them (as with \thefootnote).
+    log_text = probe(
+        tmp_path,
+        "numeric-macros-expandable",
+        r"""
+        \makeatletter
+        \protected@edef\lnpprobe{\arraystretch}
+        \typeout{LNP_AS=\meaning\lnpprobe}
+        \typeout{LNP_MS=\meaning\monospacescale}
+        \typeout{LNP_MA=\meaning\mathscale}
+        \makeatother
+        """,
+    )
+    assert "LNP_AS=macro:->1.2\n" in log_text
+    for label in ("MS", "MA"):
+        meaning = re.search(rf"LNP_{label}=([^\n]+)", log_text).group(1)
+        assert "macro:->" in meaning and "protected" not in meaning, meaning
+
+
+def test_saved_footnote_is_private(tmp_path):
+    assert probe_names(tmp_path, "saved-footnote-private", ["oldfootnote"]) == {
+        "oldfootnote": False
+    }
+
+
+FOOTNOTE_PREAMBLES = {
+    "no-hyperref": r"\usepackage{lanepaper}",
+    "hyperref-before": r"\usepackage{hyperref}" "\n" r"\usepackage{lanepaper}",
+    "hyperref-after": r"\usepackage{lanepaper}" "\n" r"\usepackage{hyperref}",
+    # A footnote redefined with an optional argument before lanepaper: the
+    # saved copy must keep it (\NewCommandCopy, not \let).
+    "optional-arg-redefined": r"""
+        \usepackage{footmisc}
+        \makeatletter
+        \let\lnpkernelfootnote\footnote
+        \renewcommand{\footnote}[2][]{%
+          \if\relax\detokenize{#1}\relax\lnpkernelfootnote{#2}%
+          \else\lnpkernelfootnote[#1]{#2}\fi}
+        \makeatother
+        \usepackage{lanepaper}""",
+}
+
+
+@pytest.mark.parametrize("case", FOOTNOTE_PREAMBLES)
+def test_footnote_with_and_without_mark_compiles(tmp_path, case):
+    result, log_text = compile_latex(
+        tmp_path,
+        f"footnote-{case}",
+        r"""
+        \documentclass[11pt]{article}
+        %s
+        \begin{document}
+        Text.\footnote{Body} More.\footnote[3]{Custom}
+        \end{document}
+        """
+        % FOOTNOTE_PREAMBLES[case],
+    )
+    assert_compiles(result, log_text)
+    assert not re.search(r"^! ", log_text, re.MULTILINE), log_text
+
+
+def test_paragraphsc_emits_no_stray_space(tmp_path):
+    log_text = probe(
+        tmp_path,
+        "paragraphsc-width",
+        r"""
+        \newlength{\lnpprobewidth}
+        \settowidth{\lnpprobewidth}{\paragraphsc}
+        \typeout{LNP_PSC=\the\lnpprobewidth}
+        """,
+    )
+    assert "LNP_PSC=0.0pt\n" in log_text
