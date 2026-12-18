@@ -357,7 +357,9 @@ Loading the package also sets the following. None of it needs a command.
   preserving explicit document settings. Existing documents may reflow.
 - **Mathematics:** display-math spacing and multiline row spacing are set from
   the 13.2pt spacing quantum, and math spacing is slightly wider than
-  default.
+  default. Multiline equations add 6.6pt (`\jot`) between rows; the total
+  baseline distance also depends on the material in each row. An assignment
+  to `\jot` after loading the Package survives into the document.
 - **Colour:** headings, title-page text, list markers, quotations and page
   numbers use a small private palette; body text keeps the default black.
 

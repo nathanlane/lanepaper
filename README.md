@@ -29,6 +29,8 @@ Install it from this repository until a CTAN release is announced.
 
 - TeX Gyre Pagella text, harmonized `newpxmath` mathematics, and scaled
   Inconsolata monospace.
+- Multiline equations add 6.6pt between rows by default. Authors can override
+  `\jot` in the preamble after loading the Package.
 - Microtype's shipped Pagella protrusion and default expansion, plus restrained
   small-caps tracking.
 - Font-native word spacing at the active size and weight, including headings

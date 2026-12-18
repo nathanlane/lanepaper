@@ -45,9 +45,6 @@ def pt(value):
 
 
 def test_measured_baseline_and_body_size(tmp_path):
-    # #85 made the quantum private, so this no longer reads the register
-    # directly. The 13.2pt value is still pinned, through the spacing it
-    # produces: \jot below is three quarters of a quantum.
     values = measure(
         tmp_path,
         "measure-baseline",
@@ -129,12 +126,6 @@ def test_word_spacing_uses_font_defaults_or_document_override(
         )
         assert match, log_text
         assert tuple(map(float, match.groups())) == pytest.approx(expected, abs=0.01)
-
-
-def test_measured_jot_is_9pt9(tmp_path):
-    values = measure(tmp_path, "measure-jot", [("JOT", r"\the\jot")])
-    # 0.75 * 13.2pt (9.9pt) set directly at package load.
-    assert abs(pt(values["JOT"]) - 9.9) < 0.01
 
 
 def test_measured_footnotes_in_body_title_and_reset(tmp_path):

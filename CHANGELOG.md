@@ -6,6 +6,10 @@ All notable changes to the `lanepaper` package and repository are documented her
 
 ### 2026-12-18
 
+- **Multiline equations (#130).** The default `\jot` adds 6.6pt between
+  rows, down from 9.9pt. Later preamble overrides remain effective.
+  The total baseline distance depends on row content, and displays may reflow.
+
 - **Hanging footnotes (#128).** All lines of a note align with its text,
   with 12pt leading and 15.3pt ordinary baseline separation between notes.
   Both separators have zero net height. Title setup preserves a custom note
