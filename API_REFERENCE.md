@@ -48,19 +48,25 @@ on in every document; it is not part of `optical`.
 
 ## Title page
 
-The block commands below stack vertically: each ends its own paragraph and
-adds the space below it. `\authorspace` and `\elegantauthor` are inline.
+The title, author and date commands each end their own paragraph and add the
+space below them. `articleabstract` does not end the paragraph, so leave a
+blank line after it. `\authorspace` and `\elegantauthor` are inline. The
+demo's `demo/titlepage.tex` shows a complete title page.
 
 ```latex
 \titlefootnotesetup
+\begin{center}
 \articletitlefootnote{The Title}{We thank the reviewers.}
 \articleauthors{Jane Smith\footnote{University.} \authorspace John Doe}
 \articledate{\today}
 \begin{articleabstract}
 This paper ...
 \end{articleabstract}
+
 \articlekeywords{typography, LaTeX}
 \articlejel{C01, D02}
+\end{center}
+\clearpage
 \titlefootnotereset
 ```
 
@@ -132,7 +138,8 @@ symbols (\*, †, ‡), uses a short grey rule and a smaller gap above the notes
 
 #### `\titlefootnotereset`
 Ends title-page notes: resets the counter and restores the package's body
-footnote style. It restores the package style, not the document's earlier
+footnote style. Call it after the title page has been output, for example
+after `\clearpage`; called earlier, the title page gets the body rule. It restores the package style, not the document's earlier
 state, so it overrides any `\thefootnote` or footnote layout the document set
 before `\titlefootnotesetup`.
 
@@ -260,7 +267,6 @@ caption typography and leaves placement to the document.
 - The package loads `array` and `booktabs`. Use booktabs rules and no vertical rules.
   The package sets a default `\arraystretch`; for denser or looser rows, set
   your own inside the float with `\renewcommand{\arraystretch}{...}`.
-- If the document loads `longtable`, its captions get the table caption style.
 
 #### `lanepaperfigurenotes` environment
 Notes under a figure, placed after `\caption`. Sets the notes in
@@ -341,8 +347,7 @@ Loading the package also sets the following. None of it needs a command.
   the 13.2pt spacing quantum, and math spacing is slightly wider than
   default.
 - **Colour:** headings, title-page text, list markers, quotations and page
-  numbers use a small private palette; body text keeps the default black. If
-  the document loads `hyperref`, links are coloured navy.
+  numbers use a small private palette; body text keeps the default black.
 
 The 13.2pt spacing quantum behind most of these values is internal, not a
 public length; see
@@ -352,16 +357,22 @@ wants the same space writes the length, as in `\vspace{13.2pt}`.
 
 ## What the document owns
 
-The package does not load or configure these. The document chooses them.
+The package does not load these; the document chooses them. Two are
+configured if the document loads them (ADR-0003):
+
+- `hyperref`: right after it loads, the package turns on `colorlinks` and sets
+  navy link colours. To use other colours, call `\hypersetup` after that.
+- `longtable`: captions get the table caption style and full text width.
+
+The rest are not configured at all.
 
 - **Bibliography:** load `biblatex`, `natbib` or another system and pick its
   style. The demo uses `biblatex` with Biber and `style=authoryear`; see
   `demo/preamble.tex`.
 - **Cross-references:** load `cleveref` or similar yourself.
-- **Links:** load `hyperref` yourself; the package only colours its links.
 - **Language:** load `babel` yourself.
 - **Appendices:** use `\appendix` or a package of your choice.
-- **Table notes and long tables:** load `threeparttable` or `longtable`.
+- **Table notes:** load `threeparttable`.
 - **Colours:** the palette names are private. Define your own with
   `\definecolor`.
 
