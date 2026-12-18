@@ -111,10 +111,10 @@ main() {
         exit 1
     fi
 
-    # FIX: export absolute search paths once, so fixtures compiled in a
-    # temporary directory still find the package and demo files.
-    export TEXINPUTS="$PROJECT_ROOT:$PROJECT_ROOT/lanepaper:$PROJECT_ROOT/demo:${TEXINPUTS:-}"
-    export BIBINPUTS="$PROJECT_ROOT:$PROJECT_ROOT/demo:${BIBINPUTS:-}"
+    # FIX: export search paths once: the run directory first, so fresh .aux
+    # files win, then absolute repository paths for the package and demo.
+    export TEXINPUTS=".:$PROJECT_ROOT:$PROJECT_ROOT/lanepaper:$PROJECT_ROOT/demo:${TEXINPUTS:-}"
+    export BIBINPUTS=".:$PROJECT_ROOT:$PROJECT_ROOT/demo:${BIBINPUTS:-}"
 
     WORK_DIR="$(mktemp -d)"
     trap 'rm -rf "$WORK_DIR"' EXIT

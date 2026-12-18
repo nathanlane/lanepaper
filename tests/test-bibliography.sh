@@ -30,13 +30,15 @@ ABS_TEST_FILE="$(cd "$(dirname "$TEST_FILE")" && pwd)/$(basename "$TEST_FILE")"
 # Create directories
 mkdir -p "$LOG_DIR"
 
-# FIX: absolute search paths keep direct runs working from any directory.
-export TEXINPUTS="$PROJECT_ROOT:$PROJECT_ROOT/lanepaper:$PROJECT_ROOT/demo:${TEXINPUTS:-}"
-export BIBINPUTS="$PROJECT_ROOT:$PROJECT_ROOT/demo:${BIBINPUTS:-}"
+# FIX: the work directory first, so fresh .aux files win; then absolute
+# repository paths, so direct runs work from any directory.
+export TEXINPUTS=".:$PROJECT_ROOT:$PROJECT_ROOT/lanepaper:$PROJECT_ROOT/demo:${TEXINPUTS:-}"
+export BIBINPUTS=".:$PROJECT_ROOT:$PROJECT_ROOT/demo:${BIBINPUTS:-}"
 
 # FIX: compile in a temporary directory removed on exit, so no auxiliary
 # file reaches the repository even when a pass fails.
-WORK_DIR="$(mktemp -d)"
+# Resolve to an absolute path: a relative TMPDIR would break the trap.
+WORK_DIR="$(cd "$(mktemp -d)" && pwd)"
 trap 'rm -rf "$WORK_DIR"' EXIT
 cd "$WORK_DIR"
 
