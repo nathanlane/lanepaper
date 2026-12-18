@@ -205,11 +205,8 @@
 % This prevents "missing \item" errors when using \paragraph commands
 
 % Ensure list environments work properly with other environments
-\AtBeginEnvironment{itemize}{\parindent=0pt\@afterindentfalse}
-\AtBeginEnvironment{enumerate}{\parindent=0pt\@afterindentfalse}
-\AtBeginEnvironment{description}{\parindent=0pt\@afterindentfalse}
-
-% First paragraph after lists is flush left
-\AtEndEnvironment{itemize}{\@afterindentfalse}
-\AtEndEnvironment{enumerate}{\@afterindentfalse}
-\AtEndEnvironment{description}{\@afterindentfalse}
+\AtBeginEnvironment{itemize}{\parindent=0pt}
+\AtBeginEnvironment{enumerate}{\parindent=0pt}
+\AtBeginEnvironment{description}{\parindent=0pt}
+%% FIX (#109): \AtEndEnvironment{\@afterindentfalse} hooks removed; a local
+%% \let inside the list group never reached the next paragraph (measured).

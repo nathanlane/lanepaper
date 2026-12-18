@@ -525,3 +525,54 @@ def test_footnote_marker_box_fits_three_digits(tmp_path):
     boxes = re.findall(r"\\makebox\[([0-9.]+)pt\]", sty)
     assert boxes, "no footnote marker box found in lanepaper.sty"
     assert float(match.group(1)) <= min(float(b) for b in boxes)
+
+
+def measure_hyphenation_and_jot(tmp_path, name, preamble=""):
+    r"""Typeout \hyphenpenalty, \exhyphenpenalty, \jot and \abovedisplayskip."""
+    result, log_text = compile_latex(
+        tmp_path,
+        name,
+        r"""
+        \documentclass[11pt]{article}
+        \usepackage{lanepaper}
+        %s
+        \begin{document}
+        \typeout{LNP_REG-HYPH=\the\hyphenpenalty}
+        \typeout{LNP_REG-EXHYPH=\the\exhyphenpenalty}
+        \typeout{LNP_REG-JOT=\the\jot}
+        \typeout{LNP_REG-ADS=\the\abovedisplayskip}
+        Body.
+        \end{document}
+        """
+        % preamble,
+    )
+    assert_compiles(result, log_text)
+    return {
+        label: re.search(rf"LNP_REG-{label}=([^\n]+)", log_text).group(1).strip()
+        for label in ("HYPH", "EXHYPH", "JOT", "ADS")
+    }
+
+
+def test_hyphenation_and_jot_defaults_hold_in_document(tmp_path):
+    values = measure_hyphenation_and_jot(tmp_path, "register-defaults")
+    assert values["HYPH"] == "1000"
+    assert values["EXHYPH"] == "2000"
+    assert abs(float(values["JOT"].removesuffix("pt")) - 9.9) < 0.01
+    glue = re.fullmatch(
+        r"([0-9.]+)pt plus ([0-9.]+)pt minus ([0-9.]+)pt", values["ADS"]
+    )
+    assert glue, values["ADS"]
+    for got, want in zip(map(float, glue.groups()), (19.8, 3.3, 3.3)):
+        assert abs(got - want) < 0.01, values["ADS"]
+
+
+def test_preamble_overrides_survive_begin_document(tmp_path):
+    # %% FIX (#109): no begindocument hook clobbers these overrides any more.
+    values = measure_hyphenation_and_jot(
+        tmp_path,
+        "register-overrides",
+        r"\hyphenpenalty=400 \exhyphenpenalty=500 \setlength{\jot}{4pt}",
+    )
+    assert values["HYPH"] == "400"
+    assert values["EXHYPH"] == "500"
+    assert values["JOT"] == "4.0pt"

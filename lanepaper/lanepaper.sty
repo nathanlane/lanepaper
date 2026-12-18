@@ -130,16 +130,9 @@
 %% \ExecuteBibliographyOptions or bibmacro anywhere in lanepaper/ -- so rule 2
 %% leaves only the removal. Load biblatex (or natbib) in the document.
 %% demo/preamble.tex shows the option set this package used to apply.
-\@ifpackageloaded{biblatex}{%
-  \PackageInfo{lanepaper}{biblatex detected}%
-}{%
-  \@ifpackageloaded{natbib}{%
-    \PackageInfo{lanepaper}{natbib detected}%
-  }{%
-    \PackageInfo{lanepaper}{No bibliography package loaded; the document owns
-      its bibliography since issue #48}%
-  }%
-}
+%% FIX (#109): bibliography-detection \PackageInfo removed; it ran before a
+%% later biblatex load and wrongly reported no bibliography package.
+%% See docs/adr/0003-configure-if-loaded-dependency-policy.md.
 
 % ==============================================================================
 % I. FONT SYSTEM CONFIGURATION
@@ -312,8 +305,7 @@
 %% \predisplaypenalty (same value both times) is kept at the later block.
 \interlinepenalty=2500       % Discourage page breaks within paragraphs
 
-% Prevent isolated section headings
-\@secpenalty=-1000           % Encourage breaks before sections
+%% FIX (#109): duplicate \@secpenalty removed; lnpheadings.sty sets it.
 %% FIX (#87): \interfootnotelinepenalty=10000 removed. The kernel default is
 %% 100 (latex.ltx) and article.cls leaves it alone; forcing 10000 made a
 %% footnote indivisible, so a long note near a page end pushed itself whole
@@ -345,17 +337,9 @@
 \AtBeginEnvironment{verbatim}{\parindent=0pt}
 \AtBeginEnvironment{figure}{\parindent=0pt}
 \AtBeginEnvironment{table}{\parindent=0pt}
-
-% Ensure first paragraph after environments is flush left
-% Create a command for no indent that works at document level
-\newcommand{\lnp@noindent}{\@afterindentfalse}
-
-% Display environments: flush left paragraph follows
-\AtEndEnvironment{quote}{\lnp@noindent}
-\AtEndEnvironment{verbatim}{\lnp@noindent}
-\AtEndEnvironment{figure}{\lnp@noindent}
-\AtEndEnvironment{table}{\lnp@noindent}
-\AtEndEnvironment{quotation}{\lnp@noindent}
+%% FIX (#109): the private no-indent helper and its \AtEndEnvironment hooks
+%% are removed. A local \@afterindentfalse inside the environment group,
+%% without \@afterheading, never changed the next paragraph's indent.
 
 % ==============================================================================
 % SECTION OPENING
@@ -785,18 +769,9 @@
   \fi
 }
 
-% Additional footnote optimizations for professional typography
-% Ensure consistent measurements throughout document
-\AddToHook{begindocument}{%
-  %% FIX: \footnotemargin setting removed — it only takes effect through
-  %% footmisc's hang/flushmargin options, which this package does not pass
-  %% (footmisc itself is still loaded, and this package's own \@makefntext
-  %% replaces the layout anyway). It was dead code contradicting the dead
-  %% flushmargin option.
-  % Enable hyphenation in footnotes with constraints
-  \hyphenpenalty=1000  % Tighter constraints for footnotes
-  \exhyphenpenalty=2000  % Maximum 2 consecutive hyphens
-}
+%% FIX (#109): begindocument hook removed. It was document-wide, not
+%% footnote-scoped, and clobbered preamble overrides; \hyphenpenalty and
+%% \exhyphenpenalty are now set once in the hyphenation block below.
 
 % Fine-tuning for multiple footnotes on same reference
 % Adds thin space between consecutive footnote marks
@@ -993,16 +968,14 @@
 % leading binds its rows while \abovedisplayskip separates the block from
 % prose; maths rows carry their own vertical bulk and \lineskip guards
 % collisions. Display rows land on no grid; nothing here aligns to one.
-\abovedisplayskip=1.5\lnp@gridunit plus 0.25\lnp@gridunit minus 0.25\lnp@gridunit    % 19.8pt ±3.3pt
-\belowdisplayskip=1.5\lnp@gridunit plus 0.25\lnp@gridunit minus 0.25\lnp@gridunit    % 19.8pt ±3.3pt
-\abovedisplayshortskip=1\lnp@gridunit plus 0.25\lnp@gridunit minus 0.25\lnp@gridunit  % 13.2pt ±3.3pt
-\belowdisplayshortskip=1\lnp@gridunit plus 0.25\lnp@gridunit minus 0.25\lnp@gridunit  % 13.2pt ±3.3pt
+%% FIX (#109): the four skips are set once, in the \normalsize hook under
+%% DISPLAY MATH CENTERING; load-time copies here were overwritten when
+%% \normalsize runs at \begin{document}.
 
 % Multi-line equation spacing
-%% FIX: the unconditional \AtBeginDocument \addtolength below adds another
-%% 0.25\lnp@gridunit, so \jot ships as 9.9pt (measured), not 6.6pt. Value kept;
-%% the claim is corrected here and there.
-\jot=0.5\lnp@gridunit  % 0.5 quanta (6.6pt) before the begindocument-hook addition (ships as 9.9pt)
+%% FIX (#109): set to the shipped 9.9pt in one assignment, replacing a
+%% begindocument addition that also mutated a preamble \setlength{\jot}.
+\jot=0.75\lnp@gridunit  % 0.75 quanta = 9.9pt, every multi-line display
 
 % Optimized script sizes for Pagella readability
 %% FIX: the document body runs at 10.95pt (the class's 11pt option), so the
@@ -1010,12 +983,6 @@
 %% defaults (measured scriptscript 6.1pt, not the declared 6pt). Keyed to
 %% 10.95 so the declaration actually applies.
 \DeclareMathSizes{10.95}{10.95}{8}{6}  % text, script, scriptscript, tiny
-
-%% FIX: applies to EVERY multi-line display (the addition is unconditional),
-%% despite the earlier "numbered equations" claim. In-force \jot = 9.9pt.
-\AddToHook{begindocument}{%
-  \addtolength{\jot}{0.25\lnp@gridunit}  % +0.25 quanta: total \jot = 9.9pt
-}
 
 % MULTI-LINE EQUATION SPACING
 \setlength{\arraycolsep}{5pt}  % Optimized for Pagella's width
@@ -1104,7 +1071,9 @@
 % BALANCED HYPHENATION PENALTIES
 % Pagella's larger characters make hyphens more visible
 \hyphenpenalty=1000         % Increased: discourage but allow when needed
-\exhyphenpenalty=1000       % Match regular for consistency
+%% FIX (#109): 2000 is the value the removed begindocument hook enforced;
+%% kept to preserve rendering (switching to 1000 is deferred, D06).
+\exhyphenpenalty=2000       % Discourage breaks after explicit hyphens
 \brokenpenalty=2000         % Moderate: prevent page breaks after hyphens
 \doublehyphendemerits=12000 % Strong: prevent consecutive hyphenated lines
 \finalhyphendemerits=8000   % Strong: very visible in Pagella
