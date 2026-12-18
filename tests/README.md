@@ -42,6 +42,7 @@ tests/
 ├── test_option_contracts.py    # package and document contracts
 ├── test_measured_values.py     # computed TeX dimensions
 ├── test_engine_guard.py        # the pdfTeX-only guard, incl. xelatex/lualatex
+├── tex_helpers.py              # shared compile helpers (not collected)
 ├── fixtures/                   # 20 .tex documents, compiled by run-tests.sh
 ├── compilation/                # generated PDFs and logs (git-ignored)
 └── visual/output/              # rendered pages for manual comparison

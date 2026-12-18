@@ -1,39 +1,9 @@
-import os
 import re
 import subprocess
-import textwrap
 
 import pytest
-from pathlib import Path
 
-
-ROOT = Path(__file__).resolve().parents[1]
-
-
-def compile_latex(tmp_path, name, source):
-    tex_file = tmp_path / f"{name}.tex"
-    tex_file.write_text(textwrap.dedent(source), encoding="utf-8")
-    env = os.environ.copy()
-    env["TEXINPUTS"] = (
-        f".:{ROOT / 'lanepaper'}:"
-        f"{env.get('TEXINPUTS', '')}"
-    )
-    result = subprocess.run(
-        ["pdflatex", "-interaction=nonstopmode", "-halt-on-error", tex_file.name],
-        cwd=tmp_path,
-        env=env,
-        capture_output=True,
-        text=True,
-        timeout=120,
-    )
-    log_text = (tmp_path / f"{name}.log").read_text(
-        encoding="utf-8", errors="ignore"
-    )
-    return result, log_text
-
-
-def assert_compiles(result, log_text):
-    assert result.returncode == 0, result.stdout + result.stderr + log_text
+from tex_helpers import ROOT, assert_compiles, compile_latex
 
 
 REMOVED_OPTIONS = (
