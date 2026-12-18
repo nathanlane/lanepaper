@@ -360,8 +360,9 @@ wants the same space writes the length, as in `\vspace{13.2pt}`.
 The package does not load these; the document chooses them. Two are
 configured if the document loads them (ADR-0003):
 
-- `hyperref`: right after it loads, the package turns on `colorlinks` and sets
-  navy link colours. To use other colours, call `\hypersetup` after that.
+- `hyperref`: once both packages are loaded, in either order, the package
+  turns on `colorlinks` and sets navy link colours. To use other colours, call
+  `\hypersetup` after both.
 - `longtable`: captions get the table caption style and full text width.
 
 The rest are not configured at all.
