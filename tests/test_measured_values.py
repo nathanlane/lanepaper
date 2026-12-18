@@ -10,6 +10,8 @@ docs/adr/0004-baseline-grid-is-a-spacing-quantum.md.
 
 import re
 
+import pytest
+
 from tex_helpers import assert_compiles, compile_latex
 
 
@@ -43,10 +45,6 @@ def pt(value):
 
 
 def test_measured_baseline_and_body_size(tmp_path):
-    # #85 made the quantum private, so this no longer reads the register
-    # directly. The 13.2pt value is still pinned, through the spacing it
-    # produces: \jot below is three quarters of a quantum, and \footnotesep is
-    # a quarter quantum.
     values = measure(
         tmp_path,
         "measure-baseline",
@@ -72,35 +70,185 @@ def test_measured_paragraph_defaults_remain_stable(tmp_path):
     assert abs(pt(values["PARSKIP"])) < 0.01
 
 
-def test_measured_jot_is_9pt9(tmp_path):
-    values = measure(tmp_path, "measure-jot", [("JOT", r"\the\jot")])
-    # 0.75 * 13.2pt (9.9pt) set directly at package load.
-    assert abs(pt(values["JOT"]) - 9.9) < 0.01
-
-
-def test_measured_footnotesep_below_strut_floor(tmp_path):
-    # \footnotesep is a floor on each note's first-line height, not inter-note
-    # space; it is deliberately documented as inert (below the ~8.4pt strut).
+@pytest.mark.parametrize(
+    "preamble, spacing",
+    [
+        ("", ("0.0pt", "0.0pt")),
+        (
+            r"\spaceskip=4pt plus 2pt minus 1pt "
+            r"\xspaceskip=5pt plus 3pt minus 2pt",
+            ("4.0pt plus 2.0pt minus 1.0pt", "5.0pt plus 3.0pt minus 2.0pt"),
+        ),
+    ],
+)
+def test_word_spacing_uses_font_defaults_or_document_override(
+    tmp_path, preamble, spacing
+):
     result, log_text = compile_latex(
         tmp_path,
-        "measure-footnotesep",
+        "measure-word-spacing",
+        r"""
+        \documentclass[11pt]{article}
+        %s
+        \usepackage{lanepaper}
+        \newcommand{\Probe}[1]{%%
+          \typeout{LNP-#1-SPACE=\the\spaceskip}%%
+          \typeout{LNP-#1-XSPACE=\the\xspaceskip}}
+        \begin{document}
+        \titlefootnotesetup
+        \articletitlefootnote{A title}{\Probe{TITLE-NOTE}Title note.}
+        \clearpage
+        \titlefootnotereset
+        \section*{\Probe{HEADING}Bold heading}
+        \Probe{PROSE}
+        Ordinary text.\footnote{\Probe{BODY-NOTE}Body note.}
+
+        \riverlesspar{\Probe{LOCAL}A paragraph with fixed word spacing.}
+        \Probe{AFTER}
+        Ordinary text again.
+        \end{document}
+        """
+        % preamble,
+    )
+    assert_compiles(result, log_text)
+    for context in ("TITLE-NOTE", "HEADING", "PROSE", "BODY-NOTE", "AFTER"):
+        for register, expected in zip(("SPACE", "XSPACE"), spacing):
+            assert f"LNP-{context}-{register}={expected}\n" in log_text
+
+    # Fixed local glue at the ordinary article's 10.95pt text size.
+    for register, expected in (
+        ("SPACE", (3.066, 1.533, 1.095)),
+        ("XSPACE", (4.599, 2.2995, 1.533)),
+    ):
+        match = re.search(
+            rf"LNP-LOCAL-{register}=([\d.]+)pt plus ([\d.]+)pt minus ([\d.]+)pt",
+            log_text,
+        )
+        assert match, log_text
+        assert tuple(map(float, match.groups())) == pytest.approx(expected, abs=0.01)
+
+
+def test_multiline_title_leading(tmp_path):
+    result, log_text = compile_latex(
+        tmp_path,
+        "measure-title-leading",
         r"""
         \documentclass[11pt]{article}
         \usepackage{lanepaper}
+        \makeatletter
+        \newcommand{\ProbeTitle}[1]{%
+          \typeout{LNP-#1-LEADING=\the\baselineskip}%
+          \typeout{LNP-#1-SIZE=\f@size}%
+          \typeout{LNP-#1-SPREAD=\baselinestretch}}
         \begin{document}
-        Text.\footnote{%
-          \typeout{LNP_MEASURE-FNSEP=\the\footnotesep}
-          \typeout{LNP_MEASURE-FNSKIP=\the\baselineskip}
-          A note.}
+        \ProbeTitle{BEFORE}
+        \articletitle{\ProbeTitle{STANDARD}First line\\Second line}
+        \articletitlecompact{\ProbeTitle{COMPACT}First line\\Second line}
+        \ProbeTitle{AFTER}
+        Ordinary text.
         \end{document}
         """,
     )
     assert_compiles(result, log_text)
-    fnsep = pt(re.search(r"LNP_MEASURE-FNSEP=([0-9.]+)pt", log_text).group(1))
-    fnskip = pt(re.search(r"LNP_MEASURE-FNSKIP=([0-9.]+)pt", log_text).group(1))
-    assert abs(fnsep - 3.3) < 0.01
-    assert abs(fnskip - 12.0) < 0.01
-    assert fnsep < 8.4  # inert: below the footnote strut
+    for mode, leading, size, spread in (
+        ("BEFORE", 16.32, 10.95, 1.2),
+        ("STANDARD", 26.4, 22, 1),
+        ("COMPACT", 19.8, 16, 1),
+        ("AFTER", 16.32, 10.95, 1.2),
+    ):
+        for label, expected in (("LEADING", leading), ("SIZE", size), ("SPREAD", spread)):
+            match = re.search(rf"LNP-{mode}-{label}=([\d.]+)", log_text)
+            assert match, log_text
+            assert float(match.group(1)) == pytest.approx(expected, abs=0.01)
+
+
+def test_measured_table_defaults_and_local_row_stretch(tmp_path):
+    result, log_text = compile_latex(
+        tmp_path,
+        "measure-table-spacing",
+        r"""
+        \documentclass[11pt]{article}
+        \usepackage{lanepaper}
+        \newcommand{\ProbeRow}[1]{%
+          \setbox0=\hbox{\begin{tabular}{c}\relax\end{tabular}}%
+          \typeout{LNP-#1-ROW=\the\dimexpr\ht0+\dp0\relax}%
+          \typeout{LNP-#1-STRETCH=\arraystretch}}
+        \begin{document}
+        \typeout{LNP-EXTRA=\the\extrarowheight}
+        \typeout{LNP-ABOVE=\the\aboverulesep}
+        \typeout{LNP-BELOW=\the\belowrulesep}
+        \ProbeRow{DEFAULT}
+        {\renewcommand{\arraystretch}{0.9}\ProbeRow{LOCAL}}
+        \ProbeRow{AFTER}
+        Text.
+        \end{document}
+        """,
+    )
+    assert_compiles(result, log_text)
+    for label, expected in (
+        ("EXTRA", 0.0),
+        ("ABOVE", 3.96),
+        ("BELOW", 4.62),
+        ("DEFAULT-ROW", 17.63),
+        ("LOCAL-ROW", 14.69),
+        ("AFTER-ROW", 17.63),
+    ):
+        match = re.search(rf"LNP-{label}=([\d.]+)pt", log_text)
+        assert match, log_text
+        assert float(match.group(1)) == pytest.approx(expected, abs=0.01)
+    for label, expected in (("DEFAULT", "1.08"), ("LOCAL", "0.9"), ("AFTER", "1.08")):
+        assert f"LNP-{label}-STRETCH={expected}\n" in log_text
+
+
+def test_measured_footnotes_in_body_title_and_reset(tmp_path):
+    result, log_text = compile_latex(
+        tmp_path,
+        "measure-footnotes",
+        r"""
+        \documentclass[11pt]{article}
+        \usepackage{lanepaper}
+        \makeatletter
+        \newcommand{\ProbeNote}[1]{%
+          \typeout{LNP-#1-SIZE=\f@size}%
+          \typeout{LNP-#1-LEADING=\the\baselineskip}%
+          \typeout{LNP-#1-LEFT=\the\leftskip}%
+          \typeout{LNP-#1-INDENT=\the\parindent}%
+          \typeout{LNP-#1-FLOOR=\the\footnotesep}%
+          \typeout{LNP-#1-COUNT=\arabic{footnote}}}
+        \newcommand{\ProbeRule}[1]{%
+          \setbox0=\vbox{\footnoterule}%
+          \typeout{LNP-#1-RULE=\the\dimexpr\ht0+\dp0\relax}%
+          \typeout{LNP-#1-SKIP=\the\skip\footins}}
+        \begin{document}
+        \ProbeRule{BODY}
+        Body.\footnote{\ProbeNote{BODY}Body note.}
+        \clearpage
+        \titlefootnotesetup
+        \ProbeRule{TITLE}
+        Title.\footnote{\ProbeNote{TITLE}Title note.}
+        \clearpage
+        \titlefootnotereset
+        \ProbeRule{RESET}
+        Body.\footnote{\ProbeNote{RESET}Body note.}
+        \end{document}
+        """,
+    )
+    assert_compiles(result, log_text)
+    for mode in ("BODY", "TITLE", "RESET"):
+        for label, expected in (
+            ("SIZE", 8.5),
+            ("LEADING", 12.0),
+            ("LEFT", 13.2),
+            ("INDENT", 0.0),
+            ("FLOOR", 11.7),
+            ("RULE", 0.0),
+            ("COUNT", 1),
+        ):
+            match = re.search(rf"LNP-{mode}-{label}=(-?[\d.]+)", log_text)
+            assert match, log_text
+            assert float(match.group(1)) == pytest.approx(expected, abs=0.01)
+        skip = 13.2 if mode == "TITLE" else 26.4
+        assert f"LNP-{mode}-SKIP={skip}pt plus 2.0pt minus 1.0pt" in log_text
 
 
 def test_measured_penalties_are_canonical(tmp_path):

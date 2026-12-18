@@ -29,10 +29,18 @@ Install it from this repository until a CTAN release is announced.
 
 - TeX Gyre Pagella text, harmonized `newpxmath` mathematics, and scaled
   Inconsolata monospace.
+- Multiline equations add 6.6pt between rows by default. Authors can override
+  `\jot` in the preamble after loading the Package.
 - Microtype's shipped Pagella protrusion and default expansion, plus restrained
   small-caps tracking.
+- Font-native word spacing at the active size and weight, including headings
+  and notes. Explicit document spacing settings survive package loading.
+  Existing documents may reflow.
 - Styled standard sectioning commands, lists, quotations, figures, tables, and
-  footnotes.
+  footnotes. Notes use hanging text, 12pt leading and extra clearance
+  between successive notes. Title notes retain symbol marks.
+- Tables use compact ordinary rows and dedicated clearance around booktabs
+  rules. Local stretch settings remain available.
 - A small title-page family for article title, author, date, abstract, keyword,
   and JEL metadata.
 - A 13.2pt internal spacing quantum and 16.32pt body leading, used as
@@ -83,6 +91,8 @@ The one rule among the document's own packages is `hyperref` before
 
 For a title page, use `\articletitle`, `\articleauthors`, `\articledate`, the
 `articleabstract` environment, `\articlekeywords` and `\articlejel`.
+Standard and compact titles use 26.4pt and 19.8pt leading respectively,
+including titles with acknowledgements.
 
 ## Installing
 

@@ -71,14 +71,15 @@ This paper ...
 ```
 
 #### `\articletitle{title}`
-Sets the title in 22pt bold in the section-heading colour, followed by
-`\titlespacemajor`.
+Sets the title in 22pt bold on 26.4pt leading in the section-heading colour,
+followed by `\titlespacemajor` of space.
 
 #### `\articletitlefootnote{title}{note}`
 `\articletitle` with a footnote attached to the end of the title.
 
 #### `\articletitlecompact{title}`
-Sets the title in 16pt bold in the text colour, followed by 19.8pt of space.
+Sets the title in 16pt bold on 19.8pt leading in the text colour, followed by
+19.8pt of space.
 Use it for long titles or many authors.
 
 #### `\articletitlecompactfootnote{title}{note}`
@@ -125,8 +126,14 @@ Each length is set once at load time; change it with `\setlength`.
 ## Footnotes
 
 Body footnotes use oldstyle figures as marks. Note text is 8.5pt on a 12pt
-baseline, with a short black hairline rule above the notes. `\footnote` keeps
-LaTeX's optional mark argument, as in `\footnote[7]{text}`.
+baseline, with a 13.2pt hanging indent. Wrapped lines and subsequent
+paragraphs align with the beginning of the note text. A 6pt marker is raised
+3pt and right-aligned with a 3.3pt gap before the text. The ordinary baseline
+interval is 15.3pt between notes, with additional clearance for tall content.
+A short black hairline rule fits within the insertion's allocated space, with
+a preceding insertion skip of 26.4pt plus 2pt minus 1pt. Notes can split across
+pages. `\footnote` keeps LaTeX's optional mark argument, as in
+`\footnote[7]{text}`.
 
 The package loads `footmisc`. To pass it options, write
 `\PassOptionsToPackage{bottom}{footmisc}` before `\usepackage{lanepaper}`;
@@ -134,14 +141,17 @@ loading `footmisc` again afterwards causes an option clash.
 
 #### `\titlefootnotesetup`
 Starts title-page notes: resets the footnote counter, switches marks to
-symbols (\*, †, ‡), uses a short grey rule and a smaller gap above the notes.
+symbols (\*, †, ‡), uses a short grey rule and an insertion skip of
+13.2pt plus 2pt minus 1pt. It preserves the active note formatter, including
+a document override, and includes the final note's depth within the page's
+bottom margin.
 
 #### `\titlefootnotereset`
 Ends title-page notes: resets the counter and restores the package's body
 footnote style. Call it after the title page has been output, for example
-after `\clearpage`; called earlier, the title page gets the body rule. It restores the package style, not the document's earlier
-state, so it overrides any `\thefootnote` or footnote layout the document set
-before `\titlefootnotesetup`.
+after `\clearpage`. Reset restores the original page-depth settings and the
+package's own numbering and note formatter, overriding any document-defined
+mark or formatter previously in use.
 
 #### `\multiplefootnotes{marks}`
 Sets several marks in one superscript with a small kern before them.
@@ -215,7 +225,7 @@ settings, and ends it.
 |---|---|
 | `\tightpar{text}` | Higher `\tolerance` and some emergency stretch: more permissive than the default. |
 | `\loosepar{text}` | Much higher `\tolerance` and emergency stretch: very permissive. |
-| `\riverlesspar{text}` | Its own fixed interword and sentence spacing, meant to reduce rivers. |
+| `\riverlesspar{text}` | Fixed interword spacing (0.28em) and sentence spacing (0.42em), with stretch and shrink, scoped to the paragraph. The interword space exceeds the native body space. |
 | `\balancedpar{text}` | Discourages a last line shorter than a quarter of the measure, and penalises a hyphen on the second-last line. |
 | `\nohyphpar{text}` | No hyphenation, including at explicit hyphens. |
 | `\techpar{text}` | Allows hyphenation and breaks after math operators and relations more readily. |
@@ -265,8 +275,9 @@ caption typography and leaves placement to the document.
   a period: "Table 1." The spacing assumes table captions above the table and
   figure captions below the figure.
 - The package loads `array` and `booktabs`. Use booktabs rules and no vertical rules.
-  The package sets a default `\arraystretch`; for denser or looser rows, set
-  your own inside the float with `\renewcommand{\arraystretch}{...}`.
+  The default `\arraystretch` is 1.08 for tables and mathematical arrays.
+  Booktabs rules have their own clearance. For denser or looser rows, set
+  your own stretch inside the float with `\renewcommand{\arraystretch}{...}`.
 
 #### `lanepaperfigurenotes` environment
 Notes under a figure, placed after `\caption`. Sets the notes in
@@ -343,9 +354,14 @@ Loading the package also sets the following. None of it needs a command.
 - **Line breaking and pages:** strict widow and orphan penalties,
   `\raggedbottom`, and a stricter hyphenation profile with a list of
   hyphenation exceptions for economics and methods terms.
+  Word spacing follows the active font in prose, headings and notes by
+  default. The package leaves `\spaceskip` and `\xspaceskip` untouched,
+  preserving explicit document settings. Existing documents may reflow.
 - **Mathematics:** display-math spacing and multiline row spacing are set from
   the 13.2pt spacing quantum, and math spacing is slightly wider than
-  default.
+  default. Multiline equations add 6.6pt (`\jot`) between rows; the total
+  baseline distance also depends on the material in each row. An assignment
+  to `\jot` after loading the Package survives into the document.
 - **Colour:** headings, title-page text, list markers, quotations and page
   numbers use a small private palette; body text keeps the default black.
 

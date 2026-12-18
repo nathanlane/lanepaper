@@ -6,6 +6,30 @@ All notable changes to the `lanepaper` package and repository are documented her
 
 ### 2026-12-18
 
+- **Multiline title leading (#129).** Standard titles use 26.4pt leading
+  and compact titles use 19.8pt leading, including titles with acknowledgements.
+  Post-title spacing and body leading are preserved.
+
+- **Multiline equations (#130).** The default `\jot` adds 6.6pt between
+  rows, down from 9.9pt. Later preamble overrides remain effective.
+  The total baseline distance depends on row content, and displays may reflow.
+
+- **Table spacing (#131).** Ordinary rows use `\arraystretch` 1.08 with no
+  extra row height. Booktabs rules have 3.96pt of space above and 4.62pt below.
+  The row default also applies to mathematical arrays and can be overridden
+  locally.
+
+- **Hanging footnotes (#128).** All lines of a note align with its text,
+  with 12pt leading and 15.3pt ordinary baseline separation between notes.
+  Both separators have zero net height. Title setup preserves a custom note
+  formatter and keeps descenders within the bottom margin. Reset restores
+  the Package body layout, numbering and prior page-depth settings.
+  Notes may reflow.
+
+- **Font-native word spacing (#127).** Prose, headings and notes use the
+  active font's spacing by default. Explicit document spacing settings
+  survive package loading, and `\riverlesspar` retains its grouped override.
+  Line breaks and pagination may change.
 - **Repository privacy checks.** CI scans commit history for secrets using
   Gitleaks 8.30.1 and checks for private repository data.
   Ignore local agent state, private planning notes and environment values,
