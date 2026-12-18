@@ -10,7 +10,7 @@ prove the package loads and builds.
 
 ## Status and scope
 
-The current work is the v3 development line.
+The current release is v3.0.0.
 V3 is a deliberate breaking contraction: there is one public entry point and
 there are no compatibility aliases for the removed v2 surface.
 A v2 document needs source edits; it cannot be made current by adding a flag.
