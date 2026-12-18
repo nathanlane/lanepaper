@@ -1,15 +1,11 @@
 # Conventions for package code in `lanepaper/`
 
-How the package is written. The rules below are already in the code but were
-nowhere written down, so each contributor re-derived them — and the most likely
-wrong guess is importing modern CTAN expl3 conventions, which do not apply here.
+How the package code is written. The most likely wrong guess is to import
+modern expl3 conventions; they do not apply here.
 
-Counts and line anchors were measured against the tree at the time of writing.
-Re-measure before relying on one; do not copy a number out of this file into a
-commit message without checking it.
-
-Where a rule is **not yet met**, this document says so and names the issue that
-fixes it. Nothing here should be read as a description of compliance.
+Counts and line anchors drift. Re-measure one before you rely on it.
+Where a rule is not yet met, this file says so and names the issue that
+tracks it.
 
 ---
 
@@ -24,8 +20,8 @@ format-native; the entry point declares it.
 
 Options are `\newif` + `\DeclareOption` + `\ProcessOptions`: the 2 option
 flags are declared at `lanepaper/lanepaper.sty:116-117` and the options
-themselves at `119-120`. Guards are `\@ifpackageloaded` and
-`\@ifundefined`.
+themselves at `119-120`. Package hooks (§9) replace load-time
+`\@ifpackageloaded` checks; the one remaining check is in `lnpmicrotype.sty`.
 
 The l3build question is settled and is not reopened here: see
 [ADR-0002](docs/adr/0002-l3build-for-packaging-pytest-for-tests.md). l3build is
@@ -47,7 +43,7 @@ for another engine without changing the font stack first.
 |------|------|---------|
 | The package a document loads | `lanepaper` | `\usepackage{lanepaper}` |
 | Every other `.sty` file | `lnp` + role | `lnpcolors.sty`, `lnpfonts.sty` |
-| Every internal macro | `\lnp@` + role | `\lnp@listhalfbaseline` |
+| Every internal macro | `\lnp@` + role | `\lnp@listhalfquantum` |
 | Public commands | **no prefix** | `\sectionopening`, `\spacioussections` |
 
 `lnp` abbreviates `lanepaper`, and the same abbreviation names both the module
@@ -77,21 +73,16 @@ colour string names independently of that catcode setting. Documents must not
 use the package's private palette names.
 
 The prefix is not a licence to be vague: name for the job, not the type.
-`\lnp@listitemspacing` says what it controls; `\lnp@temp` says nothing and will
+`\lnp@listlabelsep` says what it controls; `\lnp@temp` says nothing and will
 collide with the next person's `\lnp@temp`. Group related definitions together
 so the set is visible at once.
 
-**No compatibility aliases before v3 ships.** The rule here used to be that a
-renamed public name kept the old one as a `\let` alias. ADR-0006 reverses that
-for the v3 contraction: there is no released public v3 contract yet, so a name
-this pre-release work removes or renames gets a migration note in
-[`MIGRATION.md`](MIGRATION.md) and nothing else. An inert alias would preserve
-exactly the surface the contraction exists to remove.
-
-Once v3 is published the contract is real, and a later public rename is a
-breaking change that needs an explicit deprecation decision — recorded where
-the change is proposed, not improvised at the definition site. Do not build a
-compatibility framework in advance of that decision.
+**Public renames need a deprecation decision.** v3.0.0 is released, so its
+public names are the contract. The v3 contraction removed the v2 names without
+aliases (ADR-0006); [`MIGRATION.md`](MIGRATION.md) records that one-time break.
+A later public rename or removal is a breaking change: decide how to deprecate
+it in the issue that proposes it, not at the definition site. Do not build a
+compatibility framework ahead of that decision.
 
 **There is exactly one entry point, `lanepaper`** (ADR-0006, #85). It loads
 every module **by package name, never by path**, in the order below. Loading a
@@ -101,14 +92,14 @@ alone is not a separate contract. #85 removed the standalone dependency
 fallbacks from `lnpheadings` and `lnplists` and the option-flag shims from
 `lnpcolors` and `lnpmicrotype`.
 
-| Module | Purpose | Requires |
-|---|---|---|
-| `lnpdimensions.sty` | Page geometry, the spacing quantum, and block quotations | geometry |
-| `lnpcolors.sty` | Semantic colour palette | xcolor |
-| `lnpfonts.sty` | Font System Configuration | amsmath, amssymb, boondox fonts, fontenc, mathalfa, newpxmath, tgpagella, zi4 |
-| `lnpheadings.sty` | Heading Typography System | etoolbox, lnpcolors, lnpdimensions, titlesec |
-| `lnplists.sty` | List Typography System | enumitem, etoolbox, graphicx, lnpcolors, lnpdimensions |
-| `lnpmicrotype.sty` | Microtype Configuration | microtype |
+| Module | Purpose | Loads | Assumes already loaded |
+|---|---|---|---|
+| `lnpdimensions.sty` | Page geometry, the spacing quantum, and block quotations | geometry | — |
+| `lnpcolors.sty` | Semantic colour palette | xcolor | — |
+| `lnpfonts.sty` | Fonts | amsmath, amssymb, fontenc, mathalfa (boondox fonts), newpxmath, tgpagella, zi4 | — |
+| `lnpheadings.sty` | Headings | etoolbox, titlesec | lnpcolors, lnpdimensions |
+| `lnplists.sty` | Lists | enumitem, etoolbox, graphicx | lnpcolors, lnpdimensions |
+| `lnpmicrotype.sty` | Microtype configuration | microtype | — |
 
 The block-quotation system in `lnpdimensions.sty` consumes `\lnp@quotegray`
 from `lnpcolors.sty`.
@@ -133,11 +124,11 @@ and the retained `\articletitle` family. Package-specific environment names use
 the `lanepaper` stem when collision avoidance matters, as in
 `lanepaperfigurenotes`.
 
-**Known gap, unowned by any issue.** Prefix-free public names are safe inside
-one repository but weak in a shared texmf tree, where `\centeredpar`,
-`\dialogue`, or `\forceindent` could collide with another package. This is a
-namespacing question, not a robustness one, so #55 does not cover it. Worth
-settling before CTAN submission.
+**Known gap.** Prefix-free public names are safe inside one repository but
+weak in a shared texmf tree, where `\centeredpar`, `\dialogue`, or
+`\forceindent` could collide with another package. This is a namespacing
+question, not a robustness one, so #55 does not cover it. It is tracked as D04
+in #126 and should be settled before CTAN submission.
 
 ## 5. Message policy
 
@@ -280,7 +271,7 @@ breaking, so an inert option is worse than an honest error. `[optical]` and
 ## 10. Lint policy
 
 `make lint` runs ChkTeX with these classes suppressed: **W01, W03, W08, W11,
-W13, W18, W24, W36, W39, W42, W46, W48** (the `-n` flags in `Makefile:13`).
+W13, W18, W24, W36, W39, W42, W46, W48** (the `-n` flags in `Makefile:13-20`).
 
 They are suppressed because they fire on intentional template constructs, and
 silencing them narrowly is preferred to changing rendered output. **Revisit
@@ -292,7 +283,7 @@ probes for support before passing it.
 
 ## 11. Versioning
 
-Git tags are semantic (`v2.1.0`). `\ProvidesPackage` strings are LaTeX
+Git tags are semantic (`v3.0.0`). `\ProvidesPackage` strings are LaTeX
 date+version and are *not* the same number, though the v3.0.0 stamp brought
 them into line: all seven package files currently read `2026/08/31 v3.0.0`.
 `test_providespackage_stamps_match_across_package` in

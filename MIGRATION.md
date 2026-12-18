@@ -1,5 +1,8 @@
 # Migrating from lanepaper v2 to v3
 
+> This guide covers the v2 → v3.0.0 move only. It is frozen: it is not
+> updated for later changes, which are in `CHANGELOG.md`.
+
 Lanepaper v3 is a deliberate breaking contraction, not a compatibility mode.
 The package is a typography system with one public entry point; it is not a
 library of writing shortcuts or a document framework. There are no v2 aliases
@@ -217,7 +220,8 @@ Before compiling, check the paper from top to bottom:
 - [ ] Tables use `booktabs` without vertical rules; figure captions are below
       figures and table captions are above tables.
 - [ ] No removed command, environment, option, module, or colour name remains.
-- [ ] Compile with `make build`, then run `make lint` and `make test`.
+- [ ] Compile the paper with pdfLaTeX and Biber; see the README's
+      [toolchain](README.md#supported-toolchain) section.
 
 There is no compatibility alias to discover after these edits. The complete
 document-facing, prefix-free `lanepaper` API is listed in
