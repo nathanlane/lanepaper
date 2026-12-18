@@ -95,7 +95,8 @@ def test_active_build_inputs_do_not_use_removed_package_names():
     legacy_pkg = r"\b" + "llt" + r"[a-z]+"
     legacy_prefix = r"\\(" + "llt" + r"|paper|paperstyle)@"
     stale_re = re.compile(
-        "|".join([legacy_path, legacy_file, legacy_pkg, legacy_prefix])
+        "|".join([legacy_path, legacy_file, legacy_pkg, legacy_prefix]),
+        re.IGNORECASE,
     )
     offenders = []
     for rel_path, path in tracked_active_source_files():
