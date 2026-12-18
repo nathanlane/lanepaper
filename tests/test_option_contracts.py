@@ -652,3 +652,83 @@ def test_paragraphsc_emits_no_stray_space(tmp_path):
         """,
     )
     assert "LNP_PSC=0.0pt\n" in log_text
+
+
+def test_nocolor_converts_rgb_palette_to_distinct_grays(tmp_path):
+    """[nocolor] turns each RGB palette entry into its own gray, so section,
+    subsection, and link colours stay distinguishable in print."""
+    names = ("lnp@sectioncolor", "lnp@subsectioncolor", "lnp@linknavy")
+    log_text = probe(
+        tmp_path,
+        "nocolor-palette",
+        "\\makeatletter\n"
+        + "\n".join(
+            rf"\extractcolorspec{{{n}}}\@tempa\typeout{{LNP_COLOR-{n}=\@tempa}}"
+            for n in names
+        ),
+        options="[nocolor]",
+    )
+    values = []
+    for n in names:
+        match = re.search(rf"LNP_COLOR-{n}=\{{gray\}}\{{([0-9.]+)\}}$", log_text, re.M)
+        assert match, f"{n} is not a gray colour"
+        values.append(float(match.group(1)))
+    assert len(set(values)) == 3, values
+
+
+def compile_with_package(tmp_path, name, package, order, body):
+    """Compile a document loading plain `package` before or after lanepaper."""
+    loads = [r"\usepackage{lanepaper}"]
+    loads.insert(0 if order == "before" else 1, rf"\usepackage{{{package}}}")
+    result, log_text = compile_latex(
+        tmp_path,
+        name,
+        "\\documentclass[11pt]{article}\n%s\n\\begin{document}\n%s\n\\end{document}\n"
+        % ("\n".join(loads), body),
+    )
+    assert_compiles(result, log_text)
+    return log_text
+
+
+@pytest.mark.parametrize("order", ("before", "after"))
+def test_longtable_hook_sets_caption_width_in_either_order(tmp_path, order):
+    """ADR-0003 rule 2: the longtable load hook fires in either load order."""
+    log_text = compile_with_package(
+        tmp_path,
+        f"longtable-{order}",
+        "longtable",
+        order,
+        r"""
+        \begin{longtable}{l}
+        \caption{T}\\
+        Cell\\
+        \end{longtable}
+        \typeout{LNP_DIM-LTcapwidth=\the\LTcapwidth}
+        \typeout{LNP_DIM-textwidth=\the\textwidth}
+        """,
+    )
+    width = {}
+    for d in ("LTcapwidth", "textwidth"):
+        match = re.search(rf"LNP_DIM-{d}=(-?[0-9.]+)pt", log_text)
+        assert match, f"probe {d} missing from log"
+        width[d] = float(match.group(1))
+    assert abs(width["LTcapwidth"] - width["textwidth"]) < 0.01, width
+
+
+@pytest.mark.parametrize("order", ("before", "after"))
+def test_hyperref_hook_applies_default_link_colors_in_either_order(tmp_path, order):
+    """ADR-0003 rule 2: plain hyperref gets the navy link colours in either
+    load order. User-option precedence is undecided (D05) and not tested."""
+    log_text = compile_with_package(
+        tmp_path,
+        f"hyperref-{order}",
+        "hyperref",
+        order,
+        r"""
+        \makeatletter
+        \typeout{LNP_COLORLINKS=\ifHy@colorlinks true\else false\fi}
+        \typeout{LNP_LINKCOLOR=\@linkcolor}
+        """,
+    )
+    assert "LNP_COLORLINKS=true\n" in log_text
+    assert "LNP_LINKCOLOR=lnp@linknavy\n" in log_text
