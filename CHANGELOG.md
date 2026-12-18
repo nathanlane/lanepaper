@@ -6,6 +6,10 @@ All notable changes to the `lanepaper` package and repository are documented her
 
 ### 2026-12-18
 
+- **Font-native word spacing (#127).** Prose, headings and notes use the
+  active font's spacing by default. Explicit document spacing settings
+  survive package loading, and `\riverlesspar` retains its grouped override.
+  Line breaks and pagination may change.
 - **Repository privacy checks.** CI scans commit history for secrets using
   Gitleaks 8.30.1 and checks for private repository data.
   Ignore local agent state, private planning notes and environment values,

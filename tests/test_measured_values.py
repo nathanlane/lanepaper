@@ -10,6 +10,8 @@ docs/adr/0004-baseline-grid-is-a-spacing-quantum.md.
 
 import re
 
+import pytest
+
 from tex_helpers import assert_compiles, compile_latex
 
 
@@ -70,6 +72,64 @@ def test_measured_paragraph_defaults_remain_stable(tmp_path):
     )
     assert abs(pt(values["PARINDENT"]) - 13.2) < 0.01
     assert abs(pt(values["PARSKIP"])) < 0.01
+
+
+@pytest.mark.parametrize(
+    "preamble, spacing",
+    [
+        ("", ("0.0pt", "0.0pt")),
+        (
+            r"\spaceskip=4pt plus 2pt minus 1pt "
+            r"\xspaceskip=5pt plus 3pt minus 2pt",
+            ("4.0pt plus 2.0pt minus 1.0pt", "5.0pt plus 3.0pt minus 2.0pt"),
+        ),
+    ],
+)
+def test_word_spacing_uses_font_defaults_or_document_override(
+    tmp_path, preamble, spacing
+):
+    result, log_text = compile_latex(
+        tmp_path,
+        "measure-word-spacing",
+        r"""
+        \documentclass[11pt]{article}
+        %s
+        \usepackage{lanepaper}
+        \newcommand{\Probe}[1]{%%
+          \typeout{LNP-#1-SPACE=\the\spaceskip}%%
+          \typeout{LNP-#1-XSPACE=\the\xspaceskip}}
+        \begin{document}
+        \titlefootnotesetup
+        \articletitlefootnote{A title}{\Probe{TITLE-NOTE}Title note.}
+        \clearpage
+        \titlefootnotereset
+        \section*{\Probe{HEADING}Bold heading}
+        \Probe{PROSE}
+        Ordinary text.\footnote{\Probe{BODY-NOTE}Body note.}
+
+        \riverlesspar{\Probe{LOCAL}A paragraph with fixed word spacing.}
+        \Probe{AFTER}
+        Ordinary text again.
+        \end{document}
+        """
+        % preamble,
+    )
+    assert_compiles(result, log_text)
+    for context in ("TITLE-NOTE", "HEADING", "PROSE", "BODY-NOTE", "AFTER"):
+        for register, expected in zip(("SPACE", "XSPACE"), spacing):
+            assert f"LNP-{context}-{register}={expected}\n" in log_text
+
+    # Fixed local glue at the ordinary article's 10.95pt text size.
+    for register, expected in (
+        ("SPACE", (3.066, 1.533, 1.095)),
+        ("XSPACE", (4.599, 2.2995, 1.533)),
+    ):
+        match = re.search(
+            rf"LNP-LOCAL-{register}=([\d.]+)pt plus ([\d.]+)pt minus ([\d.]+)pt",
+            log_text,
+        )
+        assert match, log_text
+        assert tuple(map(float, match.groups())) == pytest.approx(expected, abs=0.01)
 
 
 def test_measured_jot_is_9pt9(tmp_path):

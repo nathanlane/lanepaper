@@ -215,7 +215,7 @@ settings, and ends it.
 |---|---|
 | `\tightpar{text}` | Higher `\tolerance` and some emergency stretch: more permissive than the default. |
 | `\loosepar{text}` | Much higher `\tolerance` and emergency stretch: very permissive. |
-| `\riverlesspar{text}` | Its own fixed interword and sentence spacing, meant to reduce rivers. |
+| `\riverlesspar{text}` | Fixed interword spacing (0.28em) and sentence spacing (0.42em), with stretch and shrink, scoped to the paragraph. The interword space exceeds the native body space. |
 | `\balancedpar{text}` | Discourages a last line shorter than a quarter of the measure, and penalises a hyphen on the second-last line. |
 | `\nohyphpar{text}` | No hyphenation, including at explicit hyphens. |
 | `\techpar{text}` | Allows hyphenation and breaks after math operators and relations more readily. |
@@ -343,6 +343,9 @@ Loading the package also sets the following. None of it needs a command.
 - **Line breaking and pages:** strict widow and orphan penalties,
   `\raggedbottom`, and a stricter hyphenation profile with a list of
   hyphenation exceptions for economics and methods terms.
+  Word spacing follows the active font in prose, headings and notes by
+  default. The package leaves `\spaceskip` and `\xspaceskip` untouched,
+  preserving explicit document settings. Existing documents may reflow.
 - **Mathematics:** display-math spacing and multiline row spacing are set from
   the 13.2pt spacing quantum, and math spacing is slightly wider than
   default.

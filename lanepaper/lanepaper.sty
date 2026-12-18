@@ -236,9 +236,6 @@
 
 % Small caps rely on lnpmicrotype for their one tracking rule.
 
-%% FIX: duplicate \spaceskip/\xspaceskip assignments removed. The pair here
-%% (0.35em/0.5em) was silently overridden ~2100 lines later (0.33em/0.48em);
-%% the later, in-force values are kept so rendering is unchanged.
 % titlesec now loaded by headings module
 %% FIX (#86): lnplists owns and loads enumitem; a second master-file load
 %% obscured that module boundary without adding a dependency.
@@ -690,8 +687,6 @@
     %% FIX: \linespread{1.20} scales this 10pt leading to a real 12pt footnote
     %% baseline (measured); the "10pt" claim was wrong in three directions.
     \fontsize{8.5}{10}\selectfont
-    % Optimized word spacing for small text (Pagella's generous x-height)
-    \spaceskip=0.35em plus 0.175em minus 0.14em
     ##1%
   }%
   % Professional grid-aligned spacing per foundry standards
@@ -1087,14 +1082,8 @@
 %% FIX: duplicate \parindent assignment removed; lnpdimensions.sty sets the
 %% identical \parindent=\lnp@gridunit (13.2pt) and always loads.
 
-% RIVER PREVENTION
-%% FIX: \spaceskip is a glue register — its em values resolve at assignment
-%% time (preamble, body size), freezing one absolute word space for every
-%% size in the document (measured: body +31% vs Pagella's natural space,
-%% 18pt headings -20%). Values kept to preserve rendering; sizing the skip
-%% per-context would change line breaking document-wide.
-\spaceskip=0.33em plus 0.17em minus 0.12em  % Reduced from defaults
-\xspaceskip=0.48em plus 0.25em minus 0.15em % End-of-sentence spacing
+%% FIX (#127): Leave \spaceskip and \xspaceskip untouched, including in notes,
+%% so the active font supplies its native spacing unless the author overrides it.
 
 %% Issue #48 (ADR-0003 rule 2): babel is the document's to load and its
 %% language its own to choose. Nothing here configures babel, so the
@@ -1174,7 +1163,7 @@
   {\tolerance=3000\emergencystretch=3em\hbadness=5000 #1\par}%
 }
 
-% River-free paragraph with tighter word spacing
+% Paragraph with fixed word and sentence spacing (0.28em exceeds native body space)
 \newcommand{\riverlesspar}[1]{%
   {\spaceskip=0.28em plus 0.14em minus 0.10em
    \xspaceskip=0.42em plus 0.21em minus 0.14em

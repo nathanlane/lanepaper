@@ -31,6 +31,9 @@ Install it from this repository until a CTAN release is announced.
   Inconsolata monospace.
 - Microtype's shipped Pagella protrusion and default expansion, plus restrained
   small-caps tracking.
+- Font-native word spacing at the active size and weight, including headings
+  and notes. Explicit document spacing settings survive package loading.
+  Existing documents may reflow.
 - Styled standard sectioning commands, lists, quotations, figures, tables, and
   footnotes.
 - A small title-page family for article title, author, date, abstract, keyword,
