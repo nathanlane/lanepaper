@@ -39,6 +39,32 @@ Run `make clean` first whenever you compare output.
 The build uses the first `pdflatex` and `biber` on your `PATH`; see the
 toolchain note in the README.
 
+## Privacy checks
+
+CI scans the proposed Git history for credentials and private data.
+Use Gitleaks 8.30.1 locally to match the CI version.
+Scan staged changes before committing.
+
+```bash
+gitleaks git --staged --redact=100 --no-banner
+```
+
+Run the CI privacy checks before pushing.
+
+```bash
+gitleaks git --log-opts='HEAD --full-history --diff-merges=first-parent' --redact=100 --no-banner
+python3 tests/check_privacy.py
+```
+
+Keep real environment values, generated logs, local agent state and private
+handoffs out of Git. Use portable paths and GitHub noreply addresses for commits.
+
+For exact-value checks, optionally keep a restricted JSON file outside the
+repository containing named lists of private strings, such as email addresses
+or research identifiers. Pass it to `python3 tests/check_privacy.py
+--private-values /path/to/private-values.json`. CI checks general privacy
+categories without access to those private lists.
+
 ## Testing
 
 `pytest` is the regression harness.

@@ -5,6 +5,8 @@ from pathlib import Path
 
 import pytest
 
+from check_privacy import LOCAL_AGENT_FILE, LOCAL_REPORTS
+
 
 ROOT = Path(__file__).resolve().parents[1]
 ACTIVE_SOURCE_SUFFIXES = (".tex", ".sty", ".sh", ".py")
@@ -362,6 +364,9 @@ def test_every_referenced_documentation_path_exists():
     ADR is a record, and two of them deliberately cite files that issue #52
     deleted, annotated as such.
 
+    The privacy check names forbidden documentation files whose absence is
+    required. Exempt only those exact denylist entries in that checker.
+
     A path resolves if it is found relative to the citing file or to the
     repository root -- code comments use repo-relative paths, markdown mostly
     uses file-relative ones.
@@ -389,6 +394,10 @@ def test_every_referenced_documentation_path_exists():
             # before it can be matched against a real filename.
             line = line.replace("\\_", "_")
             for target in reference.findall(line):
+                if rel == "tests/check_privacy.py" and target.encode() in (
+                    LOCAL_REPORTS | {LOCAL_AGENT_FILE}
+                ):
+                    continue
                 if (path.parent / target).exists() or (ROOT / target).exists():
                     continue
                 missing.append(f"{rel}:{number} -> {target}")

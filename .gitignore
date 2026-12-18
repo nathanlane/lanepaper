@@ -132,11 +132,19 @@ context/
 
 # AI Assistant Instructions (local only)
 CLAUDE.md
+/.claude/settings.local.json
+/.claude/worktrees/
+/.codex/
 
 # Environment variables
 .env
-.env.local
-.env.*.local
+.env.*
+!.env.example
+!.env.*.example
 
 # Session handoffs (local working material, not published)
 docs/handoff/
+/tmp/ai-plans/
+/docs/LOCAL_FORK_TEMPLATE_AUDIT_2026-05-27.md
+/notes/ADOPTER-DEFECT-REPORT-2026-08-11.md
+/notes/baseline-grid-decision-brief.md
