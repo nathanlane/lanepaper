@@ -6,6 +6,13 @@ All notable changes to the `lanepaper` package and repository are documented her
 
 ### 2026-12-18
 
+- **Harness ignores stale root build files (#107).** `tests/run-tests.sh`
+  and `tests/test-bibliography.sh` no longer put the repository root on
+  `TEXINPUTS` or `BIBINPUTS`. Before the first pass the temporary run directory
+  has no `.aux`, `.toc` or `.lof`, so LaTeX read a same-named stale file left
+  in the root by a manual build. `tests/README.md` notes that fixtures resolve
+  inputs only through `lanepaper/` and `demo/`. Tests only: no package change
+  and none of the four accepted behaviour changes.
 - **Invariant and runtime contract tests (#114).** Two static guards now
   enforce `CONVENTIONS.md`: no live `\makeatletter`/`\makeatother` in any
   `lanepaper/*.sty` (§6), and exactly one `\ProvidesPackage` stamp per module
