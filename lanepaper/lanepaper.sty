@@ -1204,6 +1204,9 @@
 }
 
 % PAGE STYLE DEFINITIONS
+% Record the class's plain footer before plain is redefined below
+\begingroup\ps@plain\global\let\lnp@classplainfoot\@oddfoot\endgroup
+
 % Plain style for normal pages (numbered)
 \fancypagestyle{plain}{%
   \fancyhf{}% Clear all headers and footers
@@ -1226,12 +1229,12 @@
   \renewcommand{\footrulewidth}{0pt}%
 }
 
-% Apply plain style as default, unless the preamble chose a page style
+% Apply plain style as default, while the class's own plain is still active
 %% FIX: the class selects plain before fancyhdr redefines it. Reselect it at
-%% \begin{document}, so the footer width follows the final geometry.
-\let\lnp@classoddfoot\@oddfoot
+%% \begin{document}, so the footer width follows the final geometry and any
+%% other page style the document chose, before or after loading, stands.
 \AddToHook{begindocument}{%
-  \ifx\@oddfoot\lnp@classoddfoot\pagestyle{plain}\fi
+  \ifx\@oddfoot\lnp@classplainfoot\pagestyle{plain}\fi
 }
 
 % FOOTER SPACING HELPERS

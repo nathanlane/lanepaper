@@ -779,13 +779,14 @@ FOOTER_PROBE = (
 )
 
 
-def footer_probe(tmp_path, name, preamble=""):
-    """Compile with `preamble` after the Package; return the footer probe values."""
+def footer_probe(tmp_path, name, preamble="", before=""):
+    """Compile with `before` and `preamble` around the Package; return the probe."""
     result, log_text = compile_latex(
         tmp_path,
         name,
         r"""
         \documentclass[11pt]{article}
+        %s
         \usepackage{lanepaper}
         %s
         \begin{document}
@@ -793,7 +794,7 @@ def footer_probe(tmp_path, name, preamble=""):
         Body.
         \end{document}
         """
-        % (preamble, FOOTER_PROBE),
+        % (before, preamble, FOOTER_PROBE),
     )
     assert_compiles(result, log_text)
     values = dict(re.findall(r"^LNP_(\w+)=(.*)$", log_text, re.M))
@@ -824,3 +825,9 @@ def test_document_page_style_in_preamble_still_wins(tmp_path, style):
     assert "lnp@pagenumber" not in values["CFOOT"], values
     if style == "fancy":
         assert values["RULE"] == "0.4pt", values
+
+
+def test_page_style_chosen_before_the_package_still_wins(tmp_path):
+    """\\pagestyle{empty} before \\usepackage keeps the page unnumbered."""
+    values = footer_probe(tmp_path, "early-empty", before=r"\pagestyle{empty}")
+    assert values["FOOT"] == r"macro:->", values

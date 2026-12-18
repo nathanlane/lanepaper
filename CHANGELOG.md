@@ -9,7 +9,8 @@ All notable changes to the `lanepaper` package and repository are documented her
 - **Default page number.** At `\begin{document}` the Package now selects
   its `plain` style, so pages show the centred 10pt grey oldstyle number
   without `\pagestyle{plain}`. Previously the class's page number stayed
-  active. A preamble `\pagestyle` still overrides it.
+  active. A `\pagestyle` chosen in the preamble, before or after the
+  Package, still overrides it.
 
 - **Multiline title leading (#129).** Standard titles use 26.4pt leading
   and compact titles use 19.8pt leading, including titles with acknowledgements.
