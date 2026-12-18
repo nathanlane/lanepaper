@@ -1,8 +1,7 @@
-# lanepaper
+# lanepaper glossary
 
-Typography for academic papers, distributed as a LaTeX2e package. This file is
-the project's glossary: it fixes what each term means so that documentation,
-issues, and code use one word per concept.
+One word per concept. Documentation, issues and code use these terms as
+defined here.
 
 ## Language
 
@@ -10,8 +9,7 @@ issues, and code use one word per concept.
 
 **Package**:
 The `lanepaper` style files — the typography itself, installed once and reused
-across documents. The v3 package is not yet on CTAN; public GitHub release and
-later CTAN publication are separate events.
+across documents.
 _Avoid_: style, stylesheet, lltpaperstyle, the paper package
 
 **Template**:

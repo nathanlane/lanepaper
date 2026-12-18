@@ -1,41 +1,29 @@
 # lanepaper
 
 `lanepaper` is a LaTeX2e typography package for academic papers.
-It gives ordinary LaTeX documents a considered typeface, hierarchy, spacing,
-list treatment, caption style, and footnote treatment without replacing the
-document structures that authors, editors, and tools already understand.
+It sets the typeface, hierarchy, spacing, lists, captions and footnotes of an
+ordinary LaTeX document without replacing the document's own structures.
 
-This repository contains the package, a curated visual demo, and the tests that
-prove the package loads and builds.
+This repository holds the package, a demo document that shows it, and the
+tests.
 
-## Status and scope
+## Status
 
 The current release is v3.0.0.
-V3 is a deliberate breaking contraction: there is one public entry point and
-there are no compatibility aliases for the removed v2 surface.
-A v2 document needs source edits; it cannot be made current by adding a flag.
-The complete replacement map is in [MIGRATION.md](MIGRATION.md).
-
-Load the package with:
+V3 has one entry point, two options and no aliases for the removed v2 commands.
+A v2 paper needs source edits; [MIGRATION.md](MIGRATION.md) maps each removed
+name to its replacement.
 
 ```latex
-\usepackage{lanepaper}
+\usepackage{lanepaper}            % the only load path
+\usepackage[optical]{lanepaper}   % sourced optical refinements
+\usepackage[nocolor]{lanepaper}   % grayscale palette, same hierarchy
 ```
 
-The only package options are:
-
-```latex
-\usepackage[optical]{lanepaper}
-\usepackage[nocolor]{lanepaper}
-```
-
-`optical` enables the sourced optical refinements.
-`nocolor` keeps the hierarchy while converting the palette to grayscale.
 Any other option is an error.
 
-**CTAN status:** v3 is not yet on CTAN.
-Until the maintainer announces a CTAN release, install it from this GitHub
-repository or from a local checkout.
+v3 is not yet on CTAN.
+Install it from this repository until a CTAN release is announced.
 
 ## What the package provides
 
@@ -56,21 +44,20 @@ to Lanepaper typography.
 The document remains responsible for bibliography, language, cross-reference,
 appendix, float, table-note, and page-rotation packages.
 
+[API_REFERENCE.md](API_REFERENCE.md) lists every public command, environment
+and length, with its values.
+
 ## Quick start
 
-### Use the package in a paper
-
-The following is a minimal package-first document.
-Choose the document's bibliography, language, links, and cross-reference
-packages explicitly:
+A minimal paper:
 
 ```latex
 \documentclass[11pt]{article}
 
+\usepackage{lanepaper}
 \usepackage{csquotes}
 \usepackage[backend=biber,style=authoryear]{biblatex}
 \usepackage[english]{babel}
-\usepackage{lanepaper}
 \usepackage{hyperref}
 \usepackage{cleveref}
 \addbibresource{references.bib}
@@ -79,93 +66,71 @@ packages explicitly:
 
 \section{Introduction}
 \sectionopening{A page should make structure easy to see,}
-and the rest of the paragraph can carry the argument in ordinary prose.
+and the rest of the paragraph carries the argument in ordinary prose.
 
 \begin{itemize}
   \item Standard LaTeX structures remain the document's structure.
-  \item Lanepaper supplies their typographic treatment.
+  \item Lanepaper supplies their typography.
 \end{itemize}
 
 \printbibliography
 \end{document}
 ```
 
-For a title page, the package also provides `\articletitle`,
-`\articleauthors`, `\articledate`, the `articleabstract` environment,
-`\articlekeywords`, and `\articlejel`.
-The complete retained API is in [API_REFERENCE.md](API_REFERENCE.md).
+The package imposes no load order.
+The one rule among the document's own packages is `hyperref` before
+`cleveref`.
 
-### Build the repository demo
+For a title page, use `\articletitle`, `\articleauthors`, `\articledate`, the
+`articleabstract` environment, `\articlekeywords` and `\articlejel`.
 
-The demo is a visual showcase, not a template to copy for a new paper.
-From the repository root:
+## Installing
 
-```bash
-make lint
-make build
-make test
-```
-
-`make build` compiles `demo/main.tex` and writes `main.pdf` at the repository
-root.
-The demo's `demo/preamble.tex` shows one document-owned `biblatex` setup with
-Biber, English hyphenation, Hyperref, and cleveref.
-
-## Installing from GitHub
-
-The package is distributed from GitHub while the v3 CTAN release is pending:
+Clone the repository:
 
 ```bash
 git clone https://github.com/nathanlane/lanepaper.git
-cd lanepaper
 ```
 
-For a paper that uses a local checkout, add its package directory to the TeX
-search path before compiling:
+Then either put its package directory on the TeX search path:
 
 ```bash
 export TEXINPUTS="/path/to/lanepaper/lanepaper:"
 pdflatex paper.tex
 ```
 
-Alternatively, from the checkout, `make install` places the package in
-`TEXMFHOME`; `make uninstall` reverses that installation.
-Repository builds do not need an installed copy because the Makefile supplies
-the local search path.
+or run `make install` in the checkout to copy the package into `TEXMFHOME`
+(`make uninstall` removes it).
 
-Do not install `lnp*.sty` modules directly.
-They are internal owners loaded by `lanepaper.sty`, not adopter-facing entry
-points.
+Load only `lanepaper`.
+The `lnp*.sty` files are internal modules that `lanepaper.sty` loads itself.
 
 ## Supported toolchain
 
-Lanepaper is **pdfLaTeX-only**.
-XeLaTeX and LuaLaTeX stop with a package-owned error because the font stack is
-8-bit and uses T1 encoding, Type 1 Pagella, `newpxmath`, `mathalfa`, and
-`zi4`.
+Lanepaper is pdfLaTeX-only.
+XeLaTeX and LuaLaTeX stop with a package error, because the font stack is
+8-bit: T1 encoding, Type 1 Pagella, `newpxmath`, `mathalfa` and `zi4`.
 
-The format floor is LaTeX2e `2020-10-01`.
-The verified production baseline is **TeX Live 2025** at
-`/usr/local/texlive/2025`, with:
+The format floor is LaTeX2e 2020-10-01.
+The tested baseline is TeX Live 2025 with:
 
-- pdfTeX 1.40.28;
-- latexmk 4.86a;
-- Biber 2.20;
-- ChkTeX 1.7.9.
+- pdfTeX 1.40.28
+- latexmk 4.86a
+- Biber 2.20
+- ChkTeX 1.7.9
 
-Other TeX distributions may work when they provide the same LaTeX2e packages,
-but TeX Live 2025 is the supported and tested baseline for this repository.
+Other distributions may work if they provide the same packages.
+
+The build uses the first `pdflatex` and `biber` on your `PATH`.
+If you have more than one TeX installation, check `pdflatex --version` and
+`biber --version` before trusting a result.
 
 ## Dependencies
 
-The package and repository demo have separate dependency sets.
-Distribution package names can group several of these LaTeX files together.
+The package and the demo have separate dependency sets.
+A distribution package can bundle several of these files.
 
 ### Loaded by `lanepaper`
-
-The seven files in `lanepaper/` are one public package and six internal
-modules.
-Their required LaTeX packages are:
 
 ```text
 amsmath amssymb array booktabs caption enumitem etoolbox fancyhdr footmisc
@@ -173,77 +138,59 @@ fontenc geometry graphicx iftex mathalfa microtype newpxmath tgpagella
 titlesec xcolor zi4
 ```
 
-The font resources selected through those packages include **boondox**.
-It is easy to miss in a package-load grep because
-`lnpfonts.sty` selects it through the values of
-`\RequirePackage[cal=boondoxo,bb=boondox,frak=boondox]{mathalfa}`.
-The distribution package may be named `mathalpha` even though the LaTeX load
-name is `mathalfa`.
+`mathalfa` also selects the **boondox** fonts
+(`\RequirePackage[cal=boondoxo,bb=boondox,frak=boondox]{mathalfa}` in
+`lnpfonts.sty`).
+TeX Live ships `mathalfa` in a package named `mathalpha`.
 
 ### Added by the demo
-
-The curated demo owns these document-level packages:
 
 ```text
 babel babel-english biblatex cleveref csquotes hyperref
 ```
 
-`babel-english` is also easy to miss in a package-load grep.
-It is selected by `\usepackage[english]{babel}` in `demo/preamble.tex` and
-provides the English language definition.
-The demo's bibliography configuration requires the **Biber** executable.
+`babel-english` supplies the English definitions behind
+`\usepackage[english]{babel}`.
+The demo's bibliography needs the Biber program.
 
-### Tools for the repository workflow
+### Repository tools
 
-The build and test gates additionally require:
+`make`, Python 3 with `pytest`, `latexmk`, `pdflatex`, Biber, ChkTeX and Git.
 
-- `make`;
-- Python 3 with `pytest`;
-- `latexmk`, `pdflatex`, and Biber;
-- ChkTeX for `make lint`;
-- Git for obtaining the repository.
+### Installing with `tlmgr`
 
-On TeX Live or MacTeX, install missing LaTeX dependencies with `tlmgr`.
-For example, the distribution names corresponding to the package set include
+On TeX Live or MacTeX, the distribution names are:
 `latex`, `amsmath`, `amsfonts`, `tools`, `graphics`, `booktabs`, `boondox`,
 `caption`, `enumitem`, `etoolbox`, `fancyhdr`, `footmisc`, `geometry`, `iftex`,
 `mathalpha`, `microtype`, `newpx`, `tex-gyre`, `titlesec`, `xcolor`,
 `inconsolata`, `babel`, `babel-english`, `biblatex`, `cleveref`, `csquotes`,
-`hyperref`, and `biber`.
-Use the package manager's current name when a distribution bundles or renames
-one of these files.
+`hyperref` and `biber`.
 
 ## Document ownership
 
-The package deliberately does not load every package a paper might need.
-Load these in the document when their features are wanted:
+The package does not load every package a paper might need.
+Load these in the document when you want them:
 
 | Need | Document-owned package or structure |
 | --- | --- |
-| Bibliography | `biblatex` and Biber, or another explicitly chosen backend |
-| Language and hyphenation | `babel` with the language definitions required by the paper |
+| Bibliography | `biblatex` and Biber, or another backend you choose |
+| Language and hyphenation | `babel` with the paper's languages |
 | Hyperlinks | `hyperref` |
 | Smart cross-references | `cleveref` |
 | Table notes | `threeparttable` |
-| Wide-page rotation | `pdflscape` and its standard `landscape` environment |
+| Wide-page rotation | `pdflscape` and its `landscape` environment |
 | Appendices | Standard `\appendix` and ordinary sectioning |
 
-This boundary keeps `\usepackage{lanepaper}` predictable and avoids making a
-typography package own document policy.
-See [CONVENTIONS.md](CONVENTIONS.md) for the configure-if-loaded rule and
-[MIGRATION.md](MIGRATION.md) for v2 replacements.
+When `hyperref` or `longtable` is loaded, the package styles it.
+[CONVENTIONS.md](CONVENTIONS.md) section 9 states this configure-if-loaded rule.
 
-## Typography guidance
+## Writing a paper
 
-Use standard LaTeX structures in the paper:
+Use standard LaTeX structures:
 
 ```latex
-\begin{quote}
-  A quotation can change the measure without changing the document model.
-\end{quote}
-
 \begin{table}[tbp]
-  \caption{A table caption belongs above the table.}
+  \caption{A table caption goes above the table.}
   \centering
   \begin{tabular}{@{}lr@{}}
     \toprule
@@ -257,66 +204,61 @@ Use standard LaTeX structures in the paper:
 \begin{figure}[tbp]
   \centering
   \includegraphics[width=.7\textwidth]{figures/example}
-  \caption{A figure caption belongs below the figure.}
+  \caption{A figure caption goes below the figure.}
 \end{figure}
 ```
 
-Tables use `booktabs` rules without vertical lines.
-Figures use standard `figure` and `\includegraphics`.
-The package also retains the `lanepaperfigurenotes` environment for a
-collision-safe note block attached to a figure.
-
-For mathematics, use `amsmath` environments and standard notation such as
-`\mathbb{R}`, `\lVert x\rVert`, and `\DeclareMathOperator`.
-For emphasis and quotations, use standard LaTeX commands and environments.
-The package's public commands and their signatures are listed in
-[API_REFERENCE.md](API_REFERENCE.md); private `\lnp@...` names are not a
-document interface.
-
-## Repository layout
-
-```text
-lanepaper/              package entry point and internal modules
-demo/                   curated visual showcase and its bibliography
-tests/                  pytest contracts and LaTeX fixture harness
-API_REFERENCE.md        retained v3 API
-MIGRATION.md            v2-to-v3 replacement guide
-```
-
-The demo is the visual proof of the package.
-The test layout and accepted warnings are documented in
-[tests/README.md](tests/README.md).
+- Tables use `booktabs` rules and no vertical lines.
+- Table captions go above the table; figure captions go below the figure.
+- `lanepaperfigurenotes` sets a note block under a figure.
+- Mathematics uses `amsmath` and standard notation such as `\mathbb{R}` and
+  `\DeclareMathOperator`.
+- Private `\lnp@...` names are not a document interface.
 
 ## Troubleshooting
 
-Start with [TROUBLESHOOTING.md](TROUBLESHOOTING.md).
-In particular, if Biber exits with status 2 and an empty error log, search for
-`Unicode::UCD: failed to find unicore/version`; the guide documents the
-macOS PAR-cache repair.
+**Errors after switching TeX Live versions.**
+Auxiliary files from another release break the next run, often with
+`Undefined control sequence` or `Paragraph ended before \@firstoffive`.
+Delete the `.aux`, `.out` and `.bbl` files (`make clean` in this repository)
+and compile again.
 
-For a v2 paper that fails after loading v3, read
-[MIGRATION.md](MIGRATION.md) before adding packages or redefining commands.
+**"pdfTeX is required".**
+The package stops under XeLaTeX and LuaLaTeX.
+Compile with `pdflatex`.
+
+**Undefined command after upgrading from v2.**
+V3 removed it on purpose.
+Find the replacement in [MIGRATION.md](MIGRATION.md).
+
+**Biber exits with status 2 and an empty error log.**
+If the output contains `Unicode::UCD: failed to find unicore/version`, macOS
+has purged part of Biber's unpacked cache.
+Delete the `par-*` directories under your temporary directory
+(`/var/folders/<xx>/<id>/T/par-*`) and run Biber again.
+Remove only the `par-*` entries.
+The failure can return after a later purge.
+
+**`babel` cannot find `english.ldf`.**
+Install `babel-english`.
+The document chooses its language; the package selects none.
+
+**`Package microtype Info:` lines in the log.**
+These are expected: every build reports microtype's protrusion, expansion and
+tracking settings.
+Do not add `verbose=silent`; it also hides real microtype warnings, such as a
+font with no protrusion settings.
+
+**A result changed although the source did not.**
+Check which `pdflatex` and `biber` ran (see [Supported toolchain](#supported-toolchain)).
 
 ## Contributing
 
-Run the same three gates used by CI:
-
-```bash
-make lint
-make build
-make test
-```
-
+Gates, tests and source style are in [CONTRIBUTING.md](CONTRIBUTING.md).
 Package code follows [CONVENTIONS.md](CONVENTIONS.md).
-Document-source style and the ownership boundary are in
-[CONTRIBUTING.md](CONTRIBUTING.md).
-Do not run the CTAN build while the maintainer's CTAN hold is active.
 
 ## Licensing
 
-The files in `lanepaper/` are licensed under LPPL 1.3c.
+The files in `lanepaper/` are under LPPL 1.3c.
 The other original repository files are MIT, under
 [`licenses/LICENSE-MIT.txt`](licenses/LICENSE-MIT.txt).
-
-The project is not yet a CTAN release.
-GitHub distribution and a later CTAN publication are separate release steps.
