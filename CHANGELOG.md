@@ -6,6 +6,19 @@ All notable changes to the `lanepaper` package and repository are documented her
 
 ### 2026-12-18
 
+- **Doc set simplified.** Retired `TROUBLESHOOTING.md` (package-specific
+  fixes moved to a README "Troubleshooting" section, test triage to
+  CONTRIBUTING), `tests/README.md` (merged into CONTRIBUTING, now the only
+  home for gates, testing and source style) and
+  `docs/specs/t1-t7-safe-refactoring.md` (its deferred decisions D01–D12 are
+  now #126). Renamed `CONTEXT.md` to `GLOSSARY.md` and added `docs/agents/`.
+  Rewrote AGENTS.md to its rules: visual changes only when a ticket or spec
+  asks, proven by raster comparison; `docs/specs/` holds in-flight specs only.
+  README, CONTRIBUTING, CONVENTIONS, MIGRATION (now frozen, v2 → v3 only) and
+  GLOSSARY refreshed against the tree: one load-order rule (hyperref before
+  cleveref), a PATH note for the toolchain, corrected CONVENTIONS examples and
+  v3 contract wording. `API_REFERENCE.md` trimmed to the package surface, one
+  entry per public name. Docs only.
 - **Docs aligned with #107.** `TROUBLESHOOTING.md` describes `\tightpar` as
   more permissive line breaking, `CONVENTIONS.md` §6 and §11 name the tests
   that enforce them, and `API_REFERENCE.md` notes that only
