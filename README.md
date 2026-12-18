@@ -141,8 +141,8 @@ points.
 
 Lanepaper is **pdfLaTeX-only**.
 XeLaTeX and LuaLaTeX stop with a package-owned error because the font stack is
-8-bit and uses T1 encoding, `inputenc`, Type 1 Pagella, `newpxmath`,
-`mathalfa`, and `zi4`.
+8-bit and uses T1 encoding, Type 1 Pagella, `newpxmath`, `mathalfa`, and
+`zi4`.
 
 The format floor is LaTeX2e `2020-10-01`.
 The verified production baseline is **TeX Live 2025** at
@@ -169,8 +169,8 @@ Their required LaTeX packages are:
 
 ```text
 amsmath amssymb array booktabs caption enumitem etoolbox fancyhdr footmisc
-fontenc geometry graphicx iftex inputenc mathalfa microtype newpxmath
-textcomp tgpagella titlesec xcolor zi4
+fontenc geometry graphicx iftex mathalfa microtype newpxmath tgpagella
+titlesec xcolor zi4
 ```
 
 The font resources selected through those packages include **boondox**.

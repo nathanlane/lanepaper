@@ -66,7 +66,7 @@
 % ENGINE GUARD
 % ==============================================================================
 % This package is pdfLaTeX-only. The font stack is 8-bit and pdfTeX-shaped --
-% T1 fontenc, utf8 inputenc, newpxmath, mathalfa, zi4 and Type1 tgpagella --
+% T1 fontenc, newpxmath, mathalfa, zi4 and Type1 tgpagella --
 % with no fontspec path, and microtype font expansion is unsupported on XeTeX.
 % Without this guard a XeLaTeX or LuaLaTeX user gets a cascade of font errors
 % instead of one message saying what is wrong.
@@ -76,7 +76,7 @@
     pdfTeX is required, but this document is being compiled with another engine%
   }{%
     lanepaper is pdfLaTeX-only.\MessageBreak
-    Its font stack (T1 fontenc, utf8 inputenc, newpxmath, mathalfa, zi4,\MessageBreak
+    Its font stack (T1 fontenc, newpxmath, mathalfa, zi4,\MessageBreak
     Type1 tgpagella) has no fontspec path, and microtype font expansion\MessageBreak
     is unsupported on XeTeX.\MessageBreak
     Compile with pdflatex.%
