@@ -32,8 +32,11 @@ mkdir -p "$LOG_DIR"
 
 # FIX: the work directory first, so fresh .aux files win; then absolute
 # repository paths, so direct runs work from any directory.
-export TEXINPUTS=".:$PROJECT_ROOT:$PROJECT_ROOT/lanepaper:$PROJECT_ROOT/demo:${TEXINPUTS:-}"
-export BIBINPUTS=".:$PROJECT_ROOT:$PROJECT_ROOT/demo:${BIBINPUTS:-}"
+# The repository root is left out on purpose: before the first pass the
+# work directory has no .aux, .toc or .lof, so LaTeX would read a stale
+# same-named file left in the root by a manual build.
+export TEXINPUTS=".:$PROJECT_ROOT/lanepaper:$PROJECT_ROOT/demo:${TEXINPUTS:-}"
+export BIBINPUTS=".:$PROJECT_ROOT/demo:${BIBINPUTS:-}"
 
 # FIX: compile in a temporary directory removed on exit, so no auxiliary
 # file reaches the repository even when a pass fails.
