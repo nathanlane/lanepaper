@@ -718,15 +718,17 @@
 \lnp@setmainfootnotes
 
 % Hochuli detail: footnote text begins unbreakable
-\let\oldfootnote\footnote
+%% FIX (#111): private \lnp@ prefix per CONVENTIONS.md §3; \NewCommandCopy
+%% also keeps a robust or optional-argument \footnote another package defined.
+\NewCommandCopy{\lnp@oldfootnote}{\footnote}
 %% FIX: Preserve LaTeX's optional footnote mark API. The \nobreak is inserted
 %% at the start of the footnote *text*; an earlier comment claimed it prevents
 %% footnote marks from breaking, which it does not do.
 \renewcommand{\footnote}[2][]{%
   \if\relax\detokenize{#1}\relax
-    \oldfootnote{\nobreak#2}%
+    \lnp@oldfootnote{\nobreak#2}%
   \else
-    \oldfootnote[#1]{\nobreak#2}%
+    \lnp@oldfootnote[#1]{\nobreak#2}%
   \fi
 }
 
@@ -1346,7 +1348,6 @@
 % \robustify, which applies e-TeX \protected. Definitions stay \newcommand
 % so a name collision with another package still errors at load time.
 % \ifdefmacro skips names that resolve to registers in this load order.
-\ifdefmacro{\lnp@titlesc}{\robustify{\lnp@titlesc}}{}
 \ifdefmacro{\noindentpar}{\robustify{\noindentpar}}{}
 \ifdefmacro{\forceindent}{\robustify{\forceindent}}{}
 \ifdefmacro{\compactpar}{\robustify{\compactpar}}{}
@@ -1372,7 +1373,8 @@
 %% \@currentlabel; protection made a \label in footnote 1 resolve to 2.
 \ifdefmacro{\footnote}{\robustify{\footnote}}{}
 \ifdefmacro{\multiplefootnotes}{\robustify{\multiplefootnotes}}{}
-\ifdefmacro{\arraystretch}{\robustify{\arraystretch}}{}
+%% FIX (#111): \arraystretch is likewise NOT robustified; it is a numeric
+%% value that \protected@edef must expand to 1.2, as with \thefootnote.
 \ifdefmacro{\tightpar}{\robustify{\tightpar}}{}
 \ifdefmacro{\loosepar}{\robustify{\loosepar}}{}
 \ifdefmacro{\riverlesspar}{\robustify{\riverlesspar}}{}
