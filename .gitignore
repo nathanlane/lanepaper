@@ -115,7 +115,7 @@ __pycache__/
 
 # Generated PDFs (keep only essential examples)
 *.pdf
-#%% FIX: Negate only demo/figures/ — adopters store real figure assets there (README.md §Figures).
+#%% FIX: Negate only demo/figures/ — the demo stores its figure assets there.
 # tests/visual/output/*.pdf are regenerated on every run-tests.sh run; do not un-ignore them.
 !demo/figures/*.pdf
 

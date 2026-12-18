@@ -1,274 +1,175 @@
 # Contributing to lanepaper
 
-## Building
+This file holds the gates, the test guide and the source style for this
+repository.
+Package code in `lanepaper/` also follows [CONVENTIONS.md](CONVENTIONS.md);
+read it before editing a `.sty` file.
+The toolchain and dependencies are in [README.md](README.md#dependencies).
+
+## Repository layout
+
+```text
+lanepaper/      the package: lanepaper.sty and six internal lnp*.sty modules
+demo/           the demo document (main.tex, preamble, title page, references)
+tests/          pytest suite, shell harness and LaTeX fixtures
+docs/adr/       architecture decision records
+docs/agents/    configuration for agent skills
+docs/specs/     specs in progress (if any); each is deleted once its issue is done
+licenses/       license texts
+```
+
+Keep extra folders to a minimum.
+
+## Gates
+
+Run all three before you commit.
+CI runs the same commands in the same order.
 
 ```bash
-make build    # compile demo/main.tex → main.pdf
-make clean    # remove generated output, the PDF included
-make help     # list every target
+make lint    # ChkTeX over demo/*.tex
+make build   # latexmk compiles demo/main.tex to main.pdf at the root
+make test    # python3 -m pytest -q, then bash tests/run-tests.sh
 ```
 
-The verified baseline is TeX Live 2025 with pdfLaTeX, latexmk, Biber, and
-ChkTeX.
-The authoritative package, demo, and tool dependency lists are in
-[README.md](README.md#dependencies).
+If a gate fails, fix the cause; do not suppress the check.
+`make help` lists every target.
 
-## Pre-commit Gates
+`make build` can report "up-to-date" and leave an older `main.pdf` in place.
+Run `make clean` first whenever you compare output.
+The build uses the first `pdflatex` and `biber` on your `PATH`; see the
+toolchain note in the README.
 
-All three must pass before committing, and they are exactly what CI runs:
+## Testing
+
+`pytest` is the regression harness.
+A shell script compiles the LaTeX fixtures.
+l3build's `check` is not used; see
+[ADR-0002](docs/adr/0002-l3build-for-packaging-pytest-for-tests.md).
 
 ```bash
-make lint     # ChkTeX on the demo sources
-make build    # latexmk full compile → main.pdf
-make test     # python3 -m pytest -q, then bash tests/run-tests.sh
+python3 -m pytest -q                                 # pytest only
+bash tests/run-tests.sh                              # every fixture
+bash tests/run-tests.sh tests/fixtures/minimal.tex   # one fixture
 ```
 
-`make test` runs both harnesses because issue #51 removed the four separate
-test targets: what CI runs and what you run can no longer drift apart. The
-shell harness is documented in [`tests/README.md`](tests/README.md).
+### What runs where
 
-## Package Namespace Convention
-
-The package is `lanepaper`; its modules use the `lnp` prefix:
-
-- Main style: `lanepaper` (`lanepaper/lanepaper.sty`)
-- Modules: `lnpcolors`, `lnpfonts`, `lnpdimensions`, `lnpheadings`,
-  `lnplists`, `lnpmicrotype`.
-
-Load only the public package by name:
-
-```latex
-\usepackage{lanepaper}                  % the sole public load path
-\usepackage[optical,nocolor]{lanepaper} % the two supported options
+```text
+tests/
+├── test_infrastructure.py     repository rules and doc-link guards
+├── test_option_contracts.py   package and document contracts
+├── test_measured_values.py    computed TeX dimensions
+├── test_engine_guard.py       the pdfTeX-only guard, incl. xelatex/lualatex
+├── tex_helpers.py             shared compile helpers (not collected)
+├── test-bibliography.sh       Biber round trip; pytest runs it
+├── run-tests.sh               compiles every .tex in fixtures/
+├── fixtures/                  one feature per document
+├── compilation/logs/          fixture logs (git-ignored)
+└── visual/output/             fixture PDFs, rewritten on every run
 ```
 
-Do not load an `lnp*.sty` module directly.
-The modules are internal owners loaded by `lanepaper`.
+`run-tests.sh` runs `pdflatex` twice per fixture in a temporary directory.
+It never runs Biber; only `test-bibliography.sh` does.
+`test_infrastructure.py` also checks that every Markdown link resolves, and
+that every `*.md` path named in a tracked `.md`, `.sty`, `.py`, `.sh` or `.tex`
+file exists.
+Retiring or renaming a doc therefore means updating its citations in code
+comments too.
 
-How package code is written -- naming, message policy, robustness, hooks, lint
-policy, and the rule against `\makeatletter` in a `.sty` -- is in
-[`CONVENTIONS.md`](CONVENTIONS.md). Read it before changing anything in
-`lanepaper/`.
+### Accepted warnings
 
-Internal LaTeX identifiers (lengths, counters, private commands) use the
-`\lnp@` prefix to avoid conflicts. `CONVENTIONS.md` section 3 is the full
-convention; there is no second naming document.
+In the demo's `main.log`:
 
-## Module Documentation
+- `LaTeX Warning: Command \showhyphens has changed`
+- `Overfull` and `Underfull` boxes whose fix needs a prose or typography change
 
-- Commands, systems and typography standards: [`API_REFERENCE.md`](API_REFERENCE.md)
-- Module list and dependencies: [`CONVENTIONS.md`](CONVENTIONS.md) section 3
-- Testing guide: [`tests/README.md`](tests/README.md)
+Remove anything else rather than hide it.
 
-## Document source style
-
-This document codifies the LaTeX source code formatting standards for this project, ensuring consistency, maintainability, and professional quality.
-
-### Core Formatting Principles
-
-#### 1. Line Length and Breaking
-- **One sentence per line** for clean version control diffs
-- **Maximum line length:** 100 characters for code examples
-- **Break long commands** at logical points with proper indentation
-
-#### 2. Indentation
-- **Use 2 spaces** for all environment indentation
-- **No tabs** - configure editor to convert tabs to spaces
-- **Align environment delimiters** vertically
-
-```latex
-\begin{itemize}
-  \item First item with proper indentation
-  \item Second item maintaining consistency
-  \begin{enumerate}
-    \item Nested with additional 2-space indent
-    \item Maintaining hierarchical structure
-  \end{enumerate}
-\end{itemize}
+```bash
+grep -n "^!" main.log                    # errors
+grep -n "Warning" main.log main.blg      # warnings
 ```
 
-#### 3. Spacing Conventions
+In fixture logs, `run-tests.sh` fails any `Warning` or `Error` line except the
+patterns in its own filter: undefined citations and references, empty
+bibliographies, rerun requests, changed labels, and `\showhyphens`.
 
-##### Vertical Spacing
-- **Single blank line** between major sections
-- **No blank lines** within environments
-- **Double blank line** before `\section` commands (optional for clarity)
+### When a fixture fails
 
-##### Horizontal Spacing
-- **Space after commas** in lists: `{item1, item2, item3}`
-- **Space around operators** in math: `$x = y + z$` not `$x=y+z$`
-- **No space before punctuation** in text mode
+- Read its log in `tests/compilation/logs/<name>.log`.
+- Re-run that fixture alone with `bash tests/run-tests.sh tests/fixtures/<name>.tex`.
+- "Found warnings in log" means a line got past the filter above; fix the
+  fixture or the package.
 
-#### 4. Comments
-- **Use `%` followed by single space** for comments
-- **Section dividers:** 80 character lines of `%` for major sections
-- **Inline comments:** Align to column 50+ when possible
+### Adding a fixture
+
+`run-tests.sh` picks up every `.tex` file in `tests/fixtures/`:
 
 ```latex
-\section{Introduction}  % Major section beginning
-\label{sec:intro}       % Systematic label
-
-% This comment explains the following complex command
-\somecommand[option1,   % First option explanation
-            option2]    % Second option explanation
-           {argument}
-```
-
-#### 5. Mathematical Typography
-
-##### Inline Mathematics
-- **Use `$...$`** for inline math (not `\(...\)`)
-- **Add thin spaces** around operators when needed: `$x\,=\,y$`
-- **Standard amsmath notation** for common constructs: `\mathbb{R}`, `\lVert x\rVert`.
-  See [MIGRATION.md](MIGRATION.md) when converting older documents.
-
-##### Display Mathematics
-- **Use `\[...\]`** for unnumbered display equations
-- **Use `equation` environment** for numbered equations
-- **Align multi-line equations** properly:
-
-```latex
-\begin{align}
-  f(x) &= ax^2 + bx + c \\
-       &= a(x - h)^2 + k
-\end{align}
-```
-
-#### 6. Environments and Commands
-
-##### Environment Usage
-```latex
-\begin{figure}[tbp]  % Always use [tbp] placement
-  \centering
-  \includegraphics[width=0.8\textwidth]{figures/example.pdf}
-  \caption{Descriptive Caption Below Figure}  % Caption BELOW for figures
-  \label{fig:descriptive-name}
-\end{figure}
-
-\begin{table}[tbp]
-  \caption{Table Caption Above Content}  % Caption ABOVE for tables
-  \label{tab:descriptive-name}
-  \centering
-  \begin{tabular}{@{}lrr@{}}  % Remove outer column spacing
-    \toprule
-    % Table content
-    \bottomrule
-  \end{tabular}
-\end{table}
-```
-
-##### Custom Commands
-- **Define in preamble** or separate style file
-- **Use descriptive names**: `\articletitle` not `\mytitle`
-- **Document with comments**:
-
-```latex
-% A document-specific command with a descriptive name
-% Usage: \paperhighlight{Your highlighted text}
-\newcommand{\paperhighlight}[1]{%
-  {\bfseries #1\par}%
-  \vspace{1em}%
-}
-```
-
-#### 7. Labeling Conventions
-
-Systematic prefixes for all labels:
-
-| Element | Prefix | Example |
-|---------|--------|---------|
-| Section | `sec:` | `\label{sec:introduction}` |
-| Subsection | `subsec:` | `\label{subsec:methodology}` |
-| Figure | `fig:` | `\label{fig:results-plot}` |
-| Table | `tab:` | `\label{tab:summary-stats}` |
-| Equation | `eq:` | `\label{eq:main-model}` |
-| Algorithm | `alg:` | `\label{alg:optimization}` |
-| Appendix | `app:` | `\label{app:technical}` |
-
-#### 8. Citation Style
-- **Narrative citations** use `\textcite`: `results~\textcite{author2023}`
-- **Parenthetical citations** use `\autocite`: `the result~\autocite{author2023}`
-- **Page numbers** use a double dash: `\autocite[45--48]{author2023}`
-- **Multiple citations** are comma-separated: `\autocite{smith2023,jones2023}`
-
-#### 9. Special Characters
-- **Quotation marks**: Use `\enquote{text}` for smart quotes
-- **Dashes**: hyphen `-`, en-dash `--`, em-dash `---`
-- **Ellipsis**: Use `\ldots` not `...`
-- **Percent**: Use `\%` in text mode
-
-#### 10. Package Loading Order
-
-Keep document-owned packages explicit and load links after the packages they
-refer to:
-```latex
-% 1. Document class options
-\documentclass[11pt]{article}
-
-% 2. Document-owned language and bibliography
-\usepackage{csquotes}
-\usepackage{biblatex}
-\usepackage[english]{babel}
-
-% 3. Typography
+\documentclass[11pt,letterpaper]{article}
 \usepackage{lanepaper}
-
-% 4. Links and cross-references
-\usepackage{hyperref}
-\usepackage{cleveref}
+\begin{document}
+\section{Testing one thing}
+\textsc{Small caps}
+\end{document}
 ```
 
-### File Organization
+Name it for what it covers: `feature-name.tex`, or `issue-123.tex` for a
+regression.
+Keep each fixture to one feature.
 
-#### LaTeX Source Files
-- **Curated demo**: `demo/main.tex`
-- **Package entry point**: `lanepaper/lanepaper.sty`
-- **Preamble**: `demo/preamble.tex`
-- **Title page**: `demo/titlepage.tex`
+Inputs resolve only through `TEXINPUTS` (`lanepaper/` and `demo/`), because
+each fixture compiles in a temporary directory.
+Write `\input{preamble.tex}`, not `./` paths.
 
-#### Package Loading Convention
-- Main package: `\usepackage{lanepaper}`
-- Internal modules: `\RequirePackage{lnpcolors}`, `\RequirePackage{lnpfonts}`, etc.
-- Documents must not load the internal modules directly.
+### Proving a visual change
 
-#### Naming Conventions
-- **Use lowercase** with hyphens: `main-appendix.tex`
-- **Descriptive names**: `regression-results.tex` not `table1.tex`
-- **No spaces** in filenames
-
-### Quality Checklist
-
-Before committing LaTeX files:
-
-- [ ] One sentence per line
-- [ ] Proper 2-space indentation
-- [ ] Systematic labels with correct prefixes
-- [ ] Non-breaking spaces before citations/references
-- [ ] Consistent math spacing
-- [ ] No unexpected overfull hboxes (check log)
-- [ ] All floats use [tbp] placement
-- [ ] Captions above tables, below figures
-- [ ] Comments explain complex constructs
-- [ ] Package loading order maintained
-
-### Common Pitfalls to Avoid
-
-1. **Don't use `[h]` float placement** - causes poor page layout
-2. **Don't use vertical lines in tables** - violates booktabs principles
-3. **Don't hide document-owned spacing** - use an explicit `\vspace` length
-4. **Don't use `\\` for line breaks** in text - proper paragraph breaks
-5. **Don't mix `\cite` and `\autocite`** - choose one citation style
-
-### Validation Tools
-
-Run these checks before finalizing:
+Fixture PDFs in `tests/visual/output/` are for manual comparison.
+To prove that rendering did or did not change, compare page by page:
 
 ```bash
-make lint
-make build
-make test
+pdftoppm -r 150 -png before.pdf a/p
+pdftoppm -r 150 -png after.pdf  b/p
+for f in a/*.png; do compare -metric AE "$f" "b/$(basename $f)" null: 2>&1; done
 ```
 
----
+Then crop and look at every page that differs.
+A total alone has passed for "no change" here before, and been wrong.
 
-*This document is part of the lanepaper project style guide.*
+## Source style
+
+### Document sources (`demo/`, `tests/fixtures/`)
+
+These follow the README's "Writing a paper" rules, plus:
+
+- One sentence per line, for clean diffs.
+- Two-space indentation inside environments; no tabs.
+- Floats use `[tbp]`, not `[h]`.
+- Label prefixes: `sec:`, `subsec:`, `fig:`, `tab:`, `eq:`, `app:`.
+- `\textcite{key}` for narrative citations, `\autocite{key}` for
+  parenthetical ones, `\autocite[45--48]{key}` for pages.
+- `\enquote{...}` for quotation marks, `\ldots` for an ellipsis, `--` for
+  ranges and `---` for dashes.
+- Write vertical space as an explicit length, such as `\vspace{13.2pt}`.
+
+ChkTeX checks these files through `make lint`.
+The suppressed warning classes are listed in CONVENTIONS.md section 10.
+
+### Python and shell
+
+- Python: PEP 8, formatted with Black (line length 88).
+- Shell: Google Shell Style Guide.
+- Do not commit notebooks.
+
+To re-indent `.tex` files, run `latexindent -l -w demo/*.tex`.
+There is no formatting target.
+
+## Pull requests
+
+- One branch per task, with a descriptive name such as `fix/footnote-rule`.
+- Commit messages use `type(scope): short summary`, then wrapped bullets that
+  say what changed and why.
+- Add a `CHANGELOG.md` entry under today's date for any material change.
+- Fill in the PR template's test plan.
+
+Do not run `make ctan` while the maintainer's CTAN hold is active.
