@@ -6,6 +6,10 @@ All notable changes to the `lanepaper` package and repository are documented her
 
 ### 2026-12-18
 
+- **Repository privacy checks.** CI scans commit history for secrets using
+  Gitleaks 8.30.1 and checks for private repository data.
+  Ignore local agent state, private planning notes and environment values,
+  and document the local checks in CONTRIBUTING.
 - **Doc set simplified.** Retired `TROUBLESHOOTING.md` (package-specific
   fixes moved to a README "Troubleshooting" section, test triage to
   CONTRIBUTING), `tests/README.md` (merged into CONTRIBUTING, now the only

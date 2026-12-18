@@ -255,6 +255,8 @@ Check which `pdflatex` and `biber` ran (see [Supported toolchain](#supported-too
 ## Contributing
 
 Gates, tests and source style are in [CONTRIBUTING.md](CONTRIBUTING.md).
+Run the [privacy checks](CONTRIBUTING.md#privacy-checks) before pushing changes.
+CI runs Gitleaks and the repository's private-data check.
 Package code follows [CONVENTIONS.md](CONVENTIONS.md).
 
 ## Licensing
