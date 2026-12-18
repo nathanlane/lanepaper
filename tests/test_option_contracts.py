@@ -593,7 +593,7 @@ def test_hyphenation_and_jot_defaults_hold_in_document(tmp_path):
     values = measure_hyphenation_and_jot(tmp_path, "register-defaults")
     assert values["HYPH"] == "1000"
     assert values["EXHYPH"] == "2000"
-    assert abs(float(values["JOT"].removesuffix("pt")) - 9.9) < 0.01
+    assert abs(float(values["JOT"].removesuffix("pt")) - 6.6) < 0.01
     glue = re.fullmatch(
         r"([0-9.]+)pt plus ([0-9.]+)pt minus ([0-9.]+)pt", values["ADS"]
     )

@@ -915,9 +915,8 @@
 %% \normalsize runs at \begin{document}.
 
 % Multi-line equation spacing
-%% FIX (#109): set to the shipped 9.9pt in one assignment, replacing a
-%% begindocument addition that also mutated a preamble \setlength{\jot}.
-\jot=0.75\lnp@gridunit  % 0.75 quanta = 9.9pt, every multi-line display
+%% FIX (#109, #130): assign once at package load so later author overrides survive.
+\jot=0.5\lnp@gridunit  % 6.6pt additional space between rows
 
 % Optimized script sizes for Pagella readability
 %% FIX: the document body runs at 10.95pt (the class's 11pt option), so the

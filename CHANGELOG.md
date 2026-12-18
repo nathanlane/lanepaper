@@ -10,6 +10,10 @@ All notable changes to the `lanepaper` package and repository are documented her
   and compact titles use 19.8pt leading, including titles with acknowledgements.
   Post-title spacing and body leading are preserved.
 
+- **Multiline equations (#130).** The default `\jot` adds 6.6pt between
+  rows, down from 9.9pt. Later preamble overrides remain effective.
+  The total baseline distance depends on row content, and displays may reflow.
+
 - **Hanging footnotes (#128).** All lines of a note align with its text,
   with 12pt leading and 15.3pt ordinary baseline separation between notes.
   Both separators have zero net height. Title setup preserves a custom note
