@@ -26,7 +26,7 @@
 % FONT ENCODING AND BASE CONFIGURATION
 % UTF-8 support with T1 encoding for proper character handling
 \RequirePackage[T1]{fontenc}
-\RequirePackage[utf8]{inputenc}
+%% FIX: the 2020/10/01 kernel floor already provides UTF-8 input and TS1 symbols.
 
 % PRIMARY TEXT FONT
 % TeX Gyre Pagella - Enhanced Palatino with superior small caps
@@ -42,12 +42,6 @@
 % newpxmath perfectly harmonized with Pagella
 \RequirePackage{newpxmath}
 \RequirePackage[cal=boondoxo,bb=boondox,frak=boondox]{mathalfa}
-
-% SUPPORTING PACKAGES
-%% FIX (#29): microtype owns tracking; its standalone letterspace package must
-%% not be co-loaded. The deleted font-feature module was the only consumer of
-%% scalefnt and textcase.
-\RequirePackage{textcomp}     % For improved monospace characters
 
 % FONT CHARACTERISTICS (for reference)
 % Pagella characteristics:

@@ -6,6 +6,13 @@ All notable changes to the `lanepaper` package and repository are documented her
 
 ### 2026-12-18
 
+- **Obsolete font loads removed (#112).** `lnpfonts.sty` no longer loads
+  `inputenc` or `textcomp`; the LaTeX2e kernel has provided UTF-8 input and
+  TS1 symbols since before the `2020/10/01` format floor. A document that
+  loads `biblatex` before `lanepaper` no longer gets `Load 'inputenc' before
+  biblatex`, so the manual-contract fixture drops its workaround. The engine
+  guard text, `README.md` and `CONVENTIONS.md` dependency lists follow. No
+  rendering change and none of the four accepted behaviour changes.
 - **Macro hygiene (#111).** `\arraystretch`, `\monospacescale`,
   `\mathscale` and the private `\lnp@titlesc` are no longer robustified, so
   the numeric macros expand to their values inside `\protected@edef`;
