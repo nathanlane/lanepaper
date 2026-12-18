@@ -164,12 +164,14 @@ other footnote formatting that was active before `\titlefootnotesetup`.
 
 #### `\titlefootnotesetup`
 Switch to symbol footnotes (*, †, ‡) and tighter spacing for the title page.
+The document's own footnote text format (`\@makefntext`) is left untouched.
 
 #### `\titlefootnotereset`
 Deliberately restore Lanepaper's main footnote style after the title page,
 including oldstyle Arabic marks, main spacing, formatting, and rule. This
 overrides any document-defined `\thefootnote` or other footnote formatting
-that was active before `\titlefootnotesetup`.
+that was active before `\titlefootnotesetup`. Only the reset restores
+Lanepaper's footnote text format (`\@makefntext`).
 
 Outside the title page, footnote marks are 6pt oldstyle figures with their
 native spacing, and footnote text is 8.5pt on a 10pt nominal baseline. The

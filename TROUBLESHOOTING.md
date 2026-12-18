@@ -279,7 +279,7 @@ environment supplied by the document-owned package.
 2. Use paragraph commands:
    ```latex
    \nohyphpar{text}  % Disable hyphenation
-   \tightpar{text}   % Tighter spacing
+   \tightpar{text}   % More permissive line breaking
    ```
 
 3. Adjust penalties:
