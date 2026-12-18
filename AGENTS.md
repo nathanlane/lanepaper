@@ -9,7 +9,8 @@ Terms such as Package, Demo and Module are defined in [GLOSSARY.md](GLOSSARY.md)
 1. Rendered output stays pixel-identical. Change margins, fonts, colours,
    spacing, numbering or float placement only when a ticket or spec explicitly
    calls for it, and prove the change by raster comparison (CONTRIBUTING.md,
-   "Proving a visual change").
+   "Proving a visual change"). Exception: a bug fix that makes output match
+   documented behaviour needs neither a spec nor a raster proof.
 2. Make the smallest change that passes the gates.
 3. Package code in `lanepaper/` follows [CONVENTIONS.md](CONVENTIONS.md). Read it
    before editing a `.sty` file. Mark deliberate, non-obvious decisions with

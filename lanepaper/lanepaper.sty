@@ -1226,8 +1226,9 @@
   \renewcommand{\footrulewidth}{0pt}%
 }
 
-% Apply plain style as default (delayed to avoid fancyhdr conflicts)
-% \pagestyle{plain}  % Moved to AtBeginDocument
+% Apply plain style as default
+%% FIX: the class selects plain before fancyhdr redefines it; reselect it here.
+\pagestyle{plain}
 
 % FOOTER SPACING HELPERS
 % Commands to adjust space when needed
