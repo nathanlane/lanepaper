@@ -310,10 +310,10 @@ The package redefines three page styles with `fancyhdr`:
 | `empty` | Nothing. |
 | `firstpage` | Nothing; the same as `empty`. |
 
-The class selects `plain` before the package loads, so the redefined page
-number appears only after the document selects it again: call
-`\pagestyle{plain}`, `\frontmatterpages` or `\mainmatterpages`. Until then the
-class's own page number is used.
+At `\begin{document}` the package selects `plain`, unless the document chose
+another page style before that point. Select `fancy`, together with any
+`\fancyhead` or `\fancyfoot` settings, in the preamble: `plain` and `fancy`
+share fancyhdr's settings, so selecting `plain` clears them.
 
 | Command | Effect |
 |---|---|

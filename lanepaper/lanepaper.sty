@@ -1204,9 +1204,29 @@
 }
 
 % PAGE STYLE DEFINITIONS
+% Record the class's plain heads and feet before plain is redefined below.
+\begingroup
+  \@ifundefined{f@nch@ps@plain-is-fancyhdr}{%
+    \ps@plain
+  }{%
+    %% FIX: fancyhdr may have replaced plain without selecting it. Recreate
+    %% the standard LaTeX plain heads and feet without initializing fancyhdr.
+    \let\@oddhead\@empty
+    \let\@evenhead\@empty
+    \def\@oddfoot{\reset@font\hfil\thepage\hfil}%
+    \let\@evenfoot\@oddfoot
+  }%
+  \global\let\lnp@plainoddhead\@oddhead
+  \global\let\lnp@plainevenhead\@evenhead
+  \global\let\lnp@plainoddfoot\@oddfoot
+  \global\let\lnp@plainevenfoot\@evenfoot
+\endgroup
+
 % Plain style for normal pages (numbered)
 \fancypagestyle{plain}{%
   \fancyhf{}% Clear all headers and footers
+  %% FIX: zero offsets let fancyhdr recompute the footer width from \textwidth on each page.
+  \fancyfootoffset{0pt}%
   \fancyfoot[C]{\lnp@pagenumber}% Centered page number with formatting
   \renewcommand{\headrulewidth}{0pt}% No header rule
   \renewcommand{\footrulewidth}{0pt}% No footer rule
@@ -1226,8 +1246,21 @@
   \renewcommand{\footrulewidth}{0pt}%
 }
 
-% Apply plain style as default (delayed to avoid fancyhdr conflicts)
-% \pagestyle{plain}  % Moved to AtBeginDocument
+% Apply plain style as default, while the class's own plain is still active
+%% FIX: the class selects plain before fancyhdr redefines it. Reselect it at
+%% \begin{document}, so the footer width follows the final geometry and any
+%% other page style the document chose, before or after loading, stands.
+\AddToHook{begindocument}{%
+  \ifx\@oddhead\lnp@plainoddhead
+    \ifx\@evenhead\lnp@plainevenhead
+      \ifx\@oddfoot\lnp@plainoddfoot
+        \ifx\@evenfoot\lnp@plainevenfoot
+          \pagestyle{plain}%
+        \fi
+      \fi
+    \fi
+  \fi
+}
 
 % FOOTER SPACING HELPERS
 % Commands to adjust space when needed

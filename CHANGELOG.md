@@ -4,7 +4,19 @@ All notable changes to the `lanepaper` package and repository are documented her
 
 ## Unreleased
 
+### 2026-12-19
+
+- **Default page number.** The centred footer follows changes to the text
+  width within the document. The Package default also takes effect when an
+  earlier `fancyhdr` definition of `plain` has never been selected.
+
 ### 2026-12-18
+
+- **Default page number.** At `\begin{document}` the Package now selects
+  its `plain` style, so pages show the centred 10pt grey oldstyle number
+  without `\pagestyle{plain}`. Previously the class's page number stayed
+  active. A `\pagestyle` chosen in the preamble, before or after the
+  Package, still overrides it.
 
 - **Multiline title leading (#129).** Standard titles use 26.4pt leading
   and compact titles use 19.8pt leading, including titles with acknowledgements.
