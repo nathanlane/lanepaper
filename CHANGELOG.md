@@ -4,6 +4,8 @@ All notable changes to the `lanepaper` package and repository are documented her
 
 ## Unreleased
 
+## v4.0.0 — 2026-12-19
+
 ### 2026-12-19
 
 - **Breaking API contraction for v4.0.0 (#139).** Remove six unused numeric
