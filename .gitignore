@@ -94,7 +94,7 @@ Thumbs.db
 # Overleaf sync files
 .overleaf/
 
-# Python (for data analysis scripts)
+# Python test harness
 __pycache__/
 *.pyc
 *.pyo
@@ -103,7 +103,7 @@ __pycache__/
 .coverage
 *.coverage
 
-# R (if using R scripts)
+# R session files
 .Rhistory
 .RData
 .Rproj.user/
@@ -113,19 +113,8 @@ __pycache__/
 *.temp
 *.bak
 
-# Generated PDFs (keep only essential examples)
-*.pdf
-#%% FIX: Negate only demo/figures/ — the demo stores its figure assets there.
-# tests/visual/output/*.pdf are regenerated on every run-tests.sh run; do not un-ignore them.
-!demo/figures/*.pdf
-
 # Additional LaTeX build artifacts
-*.fls
-*.fdb_latexmk
-*.figlist
-*.makefile
 *.listing
-# %% FIX: Treat raw test compilation logs as transient artifacts; do not track *.log in tests/compilation/logs.
 
 # Context files
 context/

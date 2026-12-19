@@ -83,6 +83,48 @@ def test_required_shell_harnesses_are_executable():
     assert non_executable == []
 
 
+@pytest.mark.parametrize("full_run", [False, True])
+def test_fixture_harness_requires_fresh_pdf(tmp_path, full_run):
+    tests_dir = tmp_path / "tests"
+    fixtures = tests_dir / "fixtures"
+    output = tests_dir / "visual" / "output"
+    logs = tests_dir / "compilation" / "logs"
+    for directory in (fixtures, output, logs):
+        directory.mkdir(parents=True)
+    runner = tests_dir / "run-tests.sh"
+    runner.write_bytes((ROOT / "tests" / "run-tests.sh").read_bytes())
+    fixture = fixtures / "probe.tex"
+    fixture.write_text("\\documentclass{article}\n", encoding="utf-8")
+    previous_pdf = output / "probe.pdf"
+    previous_pdf.write_bytes(b"stale fixture output")
+    other_pdf = output / "removed.pdf"
+    other_log = logs / "removed.log"
+    for path in (other_pdf, other_log):
+        path.write_bytes(b"unrelated generated output")
+
+    # A compiler that reports success without creating a PDF reproduced the
+    # false pass before the runner checked the fresh compilation directory.
+    bin_dir = tmp_path / "bin"
+    bin_dir.mkdir()
+    compiler = bin_dir / "pdflatex"
+    compiler.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
+    compiler.chmod(0o755)
+    env = os.environ.copy()
+    env["PATH"] = str(bin_dir) + os.pathsep + env["PATH"]
+    command = ["bash", str(runner)]
+    if not full_run:
+        command.append(str(fixture))
+    result = subprocess.run(
+        command, cwd=tmp_path, env=env, capture_output=True, text=True
+    )
+
+    assert result.returncode != 0
+    assert "PDF not created" in result.stdout
+    assert not previous_pdf.exists()
+    assert other_pdf.exists() == (not full_run)
+    assert other_log.exists() == (not full_run)
+
+
 def test_root_changelog_exists():
     assert (ROOT / "CHANGELOG.md").is_file()
 

@@ -55,6 +55,13 @@ test_latex_file() {
 
     log_info "Testing $basename..."
 
+    # FIX: a failed or empty compilation must never leave a previous result
+    # looking like the output from this run.
+    if ! rm -f -- "$pdf_output"; then
+        log_fail "  Could not remove previous PDF"
+        return 1
+    fi
+
     # Test 1: Basic compilation
     if (cd "$run_dir" && pdflatex -interaction=nonstopmode -halt-on-error \
         "$abs_tex") > "$log_file" 2>&1; then
@@ -66,10 +73,6 @@ test_latex_file() {
         fi
         log_pass "  Compilation successful"
 
-        # Move PDF to output directory.
-        if [ -f "$run_dir/${basename}.pdf" ]; then
-            mv "$run_dir/${basename}.pdf" "$pdf_output"
-        fi
     else
         log_fail "  Compilation failed (see $log_file)"
         return 1
@@ -89,11 +92,12 @@ test_latex_file() {
         log_pass "  No unexpected warnings found"
     fi
 
-    # Test 3: Check PDF was created
-    if [ -f "$pdf_output" ]; then
+    # Test 3: Require a new PDF before publishing the fixture output.
+    if [ -f "$run_dir/${basename}.pdf" ] &&
+        mv -- "$run_dir/${basename}.pdf" "$pdf_output"; then
         log_pass "  PDF created successfully"
     else
-        log_fail "  PDF not created"
+        log_fail "  PDF not created or could not be moved from this compilation"
     fi
 
     return 0
@@ -141,6 +145,12 @@ main() {
     if [ ${#fixtures[@]} -eq 0 ]; then
         echo -e "${YELLOW}No test fixtures found in $FIXTURES_DIR${NC}"
         exit 0
+    fi
+
+    # A full sweep discards generated outputs from fixtures that no longer
+    # exist. A targeted run leaves other fixtures' output available.
+    if [ "$#" -eq 0 ]; then
+        rm -f -- "$LOGS_DIR"/*.log "$OUTPUT_DIR"/*.pdf
     fi
     
     echo "Found ${#fixtures[@]} test files"

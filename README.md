@@ -165,7 +165,8 @@ The demo's bibliography needs the Biber program.
 
 ### Repository tools
 
-`make`, Python 3 with `pytest`, `latexmk`, `pdflatex`, Biber, ChkTeX and Git.
+`make`, Python 3 with `pytest`, `latexmk`, `pdflatex`, Biber, ChkTeX, Git and
+Gitleaks.
 
 ### Installing with `tlmgr`
 
