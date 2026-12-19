@@ -802,9 +802,14 @@ def footer_probe(tmp_path, name, preamble="", before=""):
     return values
 
 
-def test_package_page_number_is_the_default_footer(tmp_path):
+@pytest.mark.parametrize(
+    "before",
+    ["", r"\usepackage{fancyhdr}\fancypagestyle{plain}{\fancyhf{}}"],
+    ids=["class-plain", "earlier-fancyhdr-plain"],
+)
+def test_package_page_number_is_the_default_footer(tmp_path, before):
     """The Package's plain style is active without the document selecting it."""
-    values = footer_probe(tmp_path, "default-page-style")
+    values = footer_probe(tmp_path, "default-page-style", before=before)
     assert "f@nch" in values["FOOT"], values
     assert "lnp@pagenumber" in values["CFOOT"], values
 
@@ -816,6 +821,30 @@ def test_default_footer_follows_preamble_geometry(tmp_path):
     )
     headwidth, textwidth = values["WIDTHS"].split("/")
     assert headwidth == textwidth == "505.89pt", values
+
+
+def test_default_footer_stays_centred_after_newgeometry(tmp_path):
+    """Changing the centred text width must not move the page number."""
+    result, log_text = compile_latex(
+        tmp_path,
+        "newgeometry-page-style",
+        r"""
+        \documentclass[11pt]{article}
+        \usepackage{lanepaper}
+        \DeclareRobustCommand{\footerposition}{%
+          \pdfsavepos\write-1{LNP_FOOTER_X=\the\pdflastxpos}1}
+        \renewcommand{\thepage}{\footerposition}
+        \begin{document}
+        Body.
+        \newgeometry{textwidth=4in,hcentering}
+        Body.
+        \end{document}
+        """,
+    )
+    assert_compiles(result, log_text)
+    positions = re.findall(r"^LNP_FOOTER_X=(\d+)$", log_text, re.M)
+    assert len(positions) == 2, log_text
+    assert abs(int(positions[0]) - int(positions[1])) <= 2, positions
 
 
 @pytest.mark.parametrize("style", ["empty", "fancy"])
@@ -853,4 +882,15 @@ def test_earlier_fancyhdr_plain_is_not_run_at_load(tmp_path):
         before=r"\usepackage{fancyhdr}\fancypagestyle{plain}{\fancyhf{}}",
     )
     assert values["WIDTHS"] == "505.89pt/505.89pt", values
+
+
+def test_earlier_selected_fancyhdr_plain_still_wins(tmp_path):
+    """Selecting the earlier fancyhdr plain preserves its settings."""
+    values = footer_probe(
+        tmp_path,
+        "early-selected-fancyhdr-plain",
+        before=r"\usepackage{fancyhdr}\fancypagestyle{plain}{\fancyhf{}}"
+        r"\pagestyle{plain}",
+    )
+    assert "lnp@pagenumber" not in values["CFOOT"], values
 

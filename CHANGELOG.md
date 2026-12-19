@@ -4,6 +4,12 @@ All notable changes to the `lanepaper` package and repository are documented her
 
 ## Unreleased
 
+### 2026-12-19
+
+- **Default page number.** The centred footer follows changes to the text
+  width within the document. The Package default also takes effect when an
+  earlier `fancyhdr` definition of `plain` has never been selected.
+
 ### 2026-12-18
 
 - **Default page number.** At `\begin{document}` the Package now selects
