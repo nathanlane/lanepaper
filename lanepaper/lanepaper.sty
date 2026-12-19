@@ -60,7 +60,7 @@
 % ==============================================================================
 
 \NeedsTeXFormat{LaTeX2e}[2020/10/01]
-\ProvidesPackage{lanepaper}[2026/08/31 v3.0.0 Academic Typography - Package Options]
+\ProvidesPackage{lanepaper}[2026/12/19 v4.0.0 Academic Typography - Package Options]
 
 % ==============================================================================
 % ENGINE GUARD
@@ -282,25 +282,6 @@
 %% onto the next page rather than splitting as LaTeX intends. Page-splitting
 %% of footnotes is the kernel's call, not the package's.
 
-% Custom commands for controlling indentation in special contexts
-%% FIX (#85, #87): these were \providecommand so that a document preloading
-%% lnpparagraphs would not clash. That module was deleted in #87 and direct
-%% module loading is unsupported, so \newcommand is correct: a real name
-%% collision with another package should error at load time (CONVENTIONS §8),
-%% not be silently swallowed.
-\newcommand{\noindentpar}{\noindent\ignorespaces}     % Explicit flush left paragraph
-\newcommand{\forceindent}{\hspace{\parindent}}        % Force indentation when needed
-
-% Deprecated spacing commands - use \vspace directly
-\newcommand{\compactpar}{\vspace{-0.25\lnp@gridunit}}  % Legacy support
-\newcommand{\loosepars}{\vspace{0.25\lnp@gridunit}}    % Legacy support
-\newcommand{\centeredpar}[1]{%                 % Centered paragraph
-  {\centering\noindent#1\par}%
-}
-
-% Dialogue support for narrative text
-\newcommand{\dialogue}[1]{\par\indent #1\par}              % Standard dialogue with full indent
-
 % Special handling for non-list environments that start flush left. Standard
 % list hooks belong to lnplists.sty.
 \AtBeginEnvironment{quote}{\parindent=0pt}
@@ -453,15 +434,8 @@
 %
 % ------------------------------------------------------------------------------
 
-% MATHEMATICAL CONSTANTS FOR TITLE PAGE
-% Golden ratio and modular scale factors
-\def\goldenratio{1.618}
-\def\goldenratioMinor{0.618}
-\def\modularscale{1.333}
-\def\modularscaleMinor{0.75}
-
 % SYSTEMATIC SPACING COMMANDS
-% All spacing derived from the quantum and mathematical ratios
+% Title spacing uses the spacing quantum.
 % Optimized for Pagella's larger x-height and character proportions
 
 % Grid unit is now defined in lnpdimensions.sty
@@ -1140,13 +1114,6 @@
   \renewcommand{\footrulewidth}{0pt}%
 }
 
-% First page style (no number on page 1)
-\fancypagestyle{firstpage}{%
-  \fancyhf{}%
-  \renewcommand{\headrulewidth}{0pt}%
-  \renewcommand{\footrulewidth}{0pt}%
-}
-
 % Apply plain style as default, while the class's own plain is still active
 %% FIX: the class selects plain before fancyhdr redefines it. Reselect it at
 %% \begin{document}, so the footer width follows the final geometry and any
@@ -1161,37 +1128,6 @@
       \fi
     \fi
   \fi
-}
-
-% FOOTER SPACING HELPERS
-% Commands to adjust space when needed
-
-% Add extra space before footer on specific pages
-\newcommand{\protectfooter}{%
-  \vspace{\lnp@gridunit}% Add 1 quantum if content is too close
-}
-
-% Force consistent footer position
-\newcommand{\fixfooter}{%
-  \vfill% Push content up
-}
-
-% Alternative page number styles for special sections
-% Roman numerals for front matter
-\newcommand{\frontmatterpages}{%
-  \pagenumbering{roman}%
-  \pagestyle{plain}%
-}
-
-% Arabic numerals for main matter
-\newcommand{\mainmatterpages}{%
-  \pagenumbering{arabic}%
-  \pagestyle{plain}%
-}
-
-% No page numbers for specific pages
-\newcommand{\unnumberedpage}{%
-  \thispagestyle{empty}%
 }
 
 % OPTIMAL FOOTER METRICS
@@ -1221,12 +1157,6 @@
 % \robustify, which applies e-TeX \protected. Definitions stay \newcommand
 % so a name collision with another package still errors at load time.
 % \ifdefmacro skips names that resolve to registers in this load order.
-\ifdefmacro{\noindentpar}{\robustify{\noindentpar}}{}
-\ifdefmacro{\forceindent}{\robustify{\forceindent}}{}
-\ifdefmacro{\compactpar}{\robustify{\compactpar}}{}
-\ifdefmacro{\loosepars}{\robustify{\loosepars}}{}
-\ifdefmacro{\centeredpar}{\robustify{\centeredpar}}{}
-\ifdefmacro{\dialogue}{\robustify{\dialogue}}{}
 \ifdefmacro{\sectionopening}{\robustify{\sectionopening}}{}
 \ifdefmacro{\articletitle}{\robustify{\articletitle}}{}
 \ifdefmacro{\articletitlefootnote}{\robustify{\articletitlefootnote}}{}
@@ -1254,10 +1184,5 @@
 \ifdefmacro{\balancedpar}{\robustify{\balancedpar}}{}
 \ifdefmacro{\nohyphpar}{\robustify{\nohyphpar}}{}
 \ifdefmacro{\techpar}{\robustify{\techpar}}{}
-\ifdefmacro{\protectfooter}{\robustify{\protectfooter}}{}
-\ifdefmacro{\fixfooter}{\robustify{\fixfooter}}{}
-\ifdefmacro{\frontmatterpages}{\robustify{\frontmatterpages}}{}
-\ifdefmacro{\mainmatterpages}{\robustify{\mainmatterpages}}{}
-\ifdefmacro{\unnumberedpage}{\robustify{\unnumberedpage}}{}
 
 \endinput

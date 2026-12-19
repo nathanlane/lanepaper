@@ -9,10 +9,11 @@ tests.
 
 ## Status
 
-The current release is v3.0.0.
-V3 has one entry point, two options and no aliases for the removed v2 commands.
-A v2 paper needs source edits; [MIGRATION.md](MIGRATION.md) maps each removed
-name to its replacement.
+The package version is v4.0.0.
+Lanepaper has one entry point and two options. V4 removes 18 redundant public
+exports; the [v3-to-v4 migration guide](MIGRATION_V4.md) lists their replacements.
+For older papers, the [v2-to-v3 guide](MIGRATION.md) covers the previous
+contraction.
 
 ```latex
 \usepackage{lanepaper}            % the only load path
@@ -22,7 +23,7 @@ name to its replacement.
 
 Any other option is an error.
 
-v3 is not yet on CTAN.
+Lanepaper is not yet on CTAN.
 Install it from this repository until a CTAN release is announced.
 
 ## What the package provides
@@ -238,9 +239,9 @@ and compile again.
 The package stops under XeLaTeX and LuaLaTeX.
 Compile with `pdflatex`.
 
-**Undefined command after upgrading from v2.**
-V3 removed it on purpose.
-Find the replacement in [MIGRATION.md](MIGRATION.md).
+**Undefined command after upgrading.**
+Find the removed name and its replacement in the [v2-to-v3 guide](MIGRATION.md)
+or the [v3-to-v4 guide](MIGRATION_V4.md).
 
 **Biber exits with status 2 and an empty error log.**
 If the output contains `Unicode::UCD: failed to find unicore/version`, macOS
