@@ -77,12 +77,12 @@ The prefix is not a licence to be vague: name for the job, not the type.
 collide with the next person's `\lnp@temp`. Group related definitions together
 so the set is visible at once.
 
-**Public renames need a deprecation decision.** v3.0.0 is released, so its
-public names are the contract. The v3 contraction removed the v2 names without
-aliases (ADR-0006); [`MIGRATION.md`](MIGRATION.md) records that one-time break.
-A later public rename or removal is a breaking change: decide how to deprecate
-it in the issue that proposes it, not at the definition site. Do not build a
-compatibility framework ahead of that decision.
+**Public renames need a deprecation decision.** The public names of a released
+version are its contract. V3 removed v2 names without aliases (ADR-0006), and
+v4 removes the redundant v3 exports documented in
+[MIGRATION_V4.md](MIGRATION_V4.md). The original [MIGRATION.md](MIGRATION.md)
+records the v2-to-v3 change. Decide further breaking changes in the issue that
+proposes them, including the migration path and any deprecation policy.
 
 **There is exactly one entry point, `lanepaper`** (ADR-0006, #85). It loads
 every module **by package name, never by path**, in the order below. Loading a
@@ -125,8 +125,8 @@ the `lanepaper` stem when collision avoidance matters, as in
 `lanepaperfigurenotes`.
 
 **Known gap.** Prefix-free public names are safe inside one repository but
-weak in a shared texmf tree, where `\centeredpar`, `\dialogue`, or
-`\forceindent` could collide with another package. This is a namespacing
+weak in a shared texmf tree, where `\sectionopening`, `\safeparagraph`, or
+`\tightpar` could collide with another package. This is a namespacing
 question, not a robustness one, so #55 does not cover it. It is tracked as D04
 in #126 and should be settled before CTAN submission.
 
@@ -197,8 +197,8 @@ with another package still errors at load time — and every module ends with a
 `\protected`) to each public macro, guarded by `\ifdefmacro` for names that
 resolve to registers in some load orders. A new public macro is not done until
 its name is in that block. Re-measure the active set rather than copying a
-historical count. Macros that must stay expandable (`\thefootnote`,
-`\arraystretch`, and numeric scale-factor constants) are deliberately left out
+historical count. Macros that must stay expandable (`\thefootnote` and
+`\arraystretch`) are deliberately left out
 of the block, and a module with no robustified macros omits it.
 
 Robustness does not make formatting valid inside PDF bookmark strings. A
@@ -283,9 +283,8 @@ probes for support before passing it.
 
 ## 11. Versioning
 
-Git tags are semantic (`v3.0.0`). `\ProvidesPackage` strings are LaTeX
-date+version and are *not* the same number, though the v3.0.0 stamp brought
-them into line: all seven package files currently read `2026/08/31 v3.0.0`.
+Git tags are semantic (`v4.0.0`). `\ProvidesPackage` strings combine a LaTeX
+date with the same version. All seven package files share one date and version.
 `test_providespackage_stamps_match_across_package` in
 `tests/test_infrastructure.py` enforces one shared date and version.
 

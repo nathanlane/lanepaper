@@ -6,6 +6,11 @@ All notable changes to the `lanepaper` package and repository are documented her
 
 ### 2026-12-19
 
+- **Breaking API contraction for v4.0.0 (#139).** Remove six unused numeric
+  constants, six paragraph shortcuts and six page/footer shortcuts. Retain
+  all six paragraph profiles and the package's typography. The demo now
+  identifies itself as v4. See
+  [MIGRATION_V4.md](MIGRATION_V4.md) for standard LaTeX replacements.
 - **Maintenance cleanup (#137).** Keep only cited bibliography entries
   and set the demo's author-year comma explicitly. Retire redundant smoke
   fixtures and obsolete commentary. Require fresh fixture PDFs and clear

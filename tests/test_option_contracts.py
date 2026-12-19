@@ -232,6 +232,42 @@ def test_removed_paragraph_mode_switchers_are_undefined(tmp_path):
     assert [name for name, visible in seen.items() if visible] == []
 
 
+def test_v4_redundant_exports_are_removed(tmp_path):
+    removed = [
+        "goldenratio",
+        "goldenratioMinor",
+        "modularscale",
+        "modularscaleMinor",
+        "monospacescale",
+        "mathscale",
+        "noindentpar",
+        "forceindent",
+        "centeredpar",
+        "dialogue",
+        "compactpar",
+        "loosepars",
+        "ps@firstpage",
+        "protectfooter",
+        "fixfooter",
+        "frontmatterpages",
+        "mainmatterpages",
+        "unnumberedpage",
+    ]
+    retained = [
+        "tightpar",
+        "loosepar",
+        "riverlesspar",
+        "balancedpar",
+        "nohyphpar",
+        "techpar",
+        "ps@plain",
+        "ps@empty",
+    ]
+    seen = probe_names(tmp_path, "v4-public-surface", removed + retained)
+    assert [name for name in removed if seen[name]] == []
+    assert [name for name in retained if not seen[name]] == []
+
+
 def test_spacing_quantum_is_private_and_grid_helpers_are_gone(tmp_path):
     """ADR-0006: the 13.2pt quantum is an implementation value, not an API.
 
@@ -614,25 +650,19 @@ def test_preamble_overrides_survive_begin_document(tmp_path):
     assert values["JOT"] == "4.0pt"
 
 
-def test_numeric_macros_stay_expandable(tmp_path):
-    # %% FIX (#111): \arraystretch, \monospacescale and \mathscale are numeric
-    # values, so \protected@edef must expand them (as with \thefootnote).
+def test_arraystretch_stays_expandable(tmp_path):
+    # %% FIX (#111): \arraystretch must expand to its value in \protected@edef.
     log_text = probe(
         tmp_path,
-        "numeric-macros-expandable",
+        "arraystretch-expandable",
         r"""
         \makeatletter
         \protected@edef\lnpprobe{\arraystretch}
         \typeout{LNP_AS=\meaning\lnpprobe}
-        \typeout{LNP_MS=\meaning\monospacescale}
-        \typeout{LNP_MA=\meaning\mathscale}
         \makeatother
         """,
     )
     assert "LNP_AS=macro:->1.08\n" in log_text
-    for label in ("MS", "MA"):
-        meaning = re.search(rf"LNP_{label}=([^\n]+)", log_text).group(1)
-        assert "macro:->" in meaning and "protected" not in meaning, meaning
 
 
 def test_saved_footnote_is_private(tmp_path):

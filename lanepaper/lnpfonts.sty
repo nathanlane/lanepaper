@@ -21,7 +21,7 @@
 % Maintains full compatibility with existing documents
 % ==============================================================================
 
-\ProvidesPackage{lnpfonts}[2026/08/31 v3.0.0 Font System Configuration]
+\ProvidesPackage{lnpfonts}[2026/12/19 v4.0.0 Font System Configuration]
 
 % FONT ENCODING AND BASE CONFIGURATION
 % UTF-8 support with T1 encoding for proper character handling
@@ -49,11 +49,3 @@
 % - Wider character width
 % - Superior small caps design
 % - Excellent oldstyle figures
-
-% SCALING FACTORS
-% Informational constants (not read by zi4 or newpxmath above; retained for
-% v3 compatibility)
-\providecommand{\monospacescale}{0.96}   % Inconsolata scaling
-\providecommand{\mathscale}{1.0}         % Math font scaling
-%% FIX (#111): numeric factors stay un-protected so they expand to their
-%% values; with no robustified macros left, this module has no ROBUSTNESS block.

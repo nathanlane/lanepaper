@@ -1,4 +1,4 @@
-# Lanepaper v3 API reference
+# Lanepaper v4 API reference
 
 This file lists every public name the `lanepaper` package defines: its options,
 commands, environments, lengths and page styles. A name without the `\lnp@`
@@ -6,8 +6,8 @@ prefix is public; the boundary is set in [CONVENTIONS.md](CONVENTIONS.md).
 Private `\lnp@` names can change without notice.
 
 Commands not listed here come from standard LaTeX or from a package the
-document loads itself. Upgrading a v2 document is covered in
-[MIGRATION.md](MIGRATION.md).
+document loads itself. For upgrades, see the
+[v2-to-v3 guide](MIGRATION.md) and [v3-to-v4 guide](MIGRATION_V4.md).
 
 ## Contents
 
@@ -20,9 +20,8 @@ document loads itself. Upgrading a v2 document is covered in
 7. [Quotations](#quotations)
 8. [Figures and tables](#figures-and-tables)
 9. [Page numbers and page styles](#page-numbers-and-page-styles)
-10. [Numeric constants](#numeric-constants)
-11. [Global settings](#global-settings)
-12. [What the document owns](#what-the-document-owns)
+10. [Global settings](#global-settings)
+11. [What the document owns](#what-the-document-owns)
 
 ## Loading and options
 
@@ -209,12 +208,6 @@ indent and no space between paragraphs. Change them with `\setlength` on
 | Command | Effect |
 |---|---|
 | `\sectionopening{text}` | Sets `text` in small caps at the start of an unindented paragraph. The rest of the paragraph follows in the same paragraph. |
-| `\noindentpar` | Starts the next paragraph flush left (`\noindent`). |
-| `\forceindent` | Inserts a horizontal space of `\parindent`. |
-| `\centeredpar{text}` | Sets `text` as one centred paragraph. |
-| `\dialogue{text}` | Sets `text` as its own indented paragraph. |
-| `\compactpar` | Legacy. Inserts −3.3pt of vertical space. Prefer `\vspace`. |
-| `\loosepars` | Legacy. Inserts 3.3pt of vertical space. Prefer `\vspace`. |
 
 ### One-paragraph line-breaking profiles
 
@@ -302,40 +295,20 @@ environments.
 
 ## Page numbers and page styles
 
-The package redefines three page styles with `fancyhdr`:
+The package redefines two page styles with `fancyhdr`:
 
 | Page style | Content |
 |---|---|
 | `plain` | A centred page number in 10pt grey oldstyle figures. No rules. |
 | `empty` | Nothing. |
-| `firstpage` | Nothing; the same as `empty`. |
 
 At `\begin{document}` the package selects `plain`, unless the document chose
 another page style before that point. Select `fancy`, together with any
 `\fancyhead` or `\fancyfoot` settings, in the preamble: `plain` and `fancy`
 share fancyhdr's settings, so selecting `plain` clears them.
 
-| Command | Effect |
-|---|---|
-| `\frontmatterpages` | Roman page numbers and `\pagestyle{plain}`. |
-| `\mainmatterpages` | Arabic page numbers and `\pagestyle{plain}`. |
-| `\unnumberedpage` | `\thispagestyle{empty}` for the current page. |
-| `\protectfooter` | Inserts 13.2pt of vertical space. |
-| `\fixfooter` | Inserts `\vfill`. |
-
-## Numeric constants
-
-These macros expand to numbers. The package defines them but does not use
-them; they remain for documents that do.
-
-| Macro | Value |
-|---|---|
-| `\goldenratio` | 1.618 |
-| `\goldenratioMinor` | 0.618 |
-| `\modularscale` | 1.333 |
-| `\modularscaleMinor` | 0.75 |
-| `\monospacescale` | 0.96 (the monospace font is loaded at this scale, but not by reading this macro) |
-| `\mathscale` | 1.0 |
+Use standard LaTeX pagination commands such as `\pagenumbering` and
+`\thispagestyle` to choose numbering and page styles in your document.
 
 ## Global settings
 
