@@ -91,14 +91,17 @@ tests/
 ├── run-tests.sh               compiles every .tex in fixtures/
 ├── fixtures/                  one feature per document
 ├── compilation/logs/          fixture logs (git-ignored)
-└── visual/output/             fixture PDFs, rewritten on every run
+└── visual/output/             generated fixture PDFs (git-ignored)
 ```
 
 `run-tests.sh` runs `pdflatex` twice per fixture in a temporary directory.
-It never runs Biber; only `test-bibliography.sh` does.
-`test_infrastructure.py` also checks that every Markdown link resolves, and
-that every `*.md` path named in a tracked `.md`, `.sty`, `.py`, `.sh` or `.tex`
-file exists.
+It never runs Biber; only `test-bibliography.sh` does, so citation behaviour is
+tested there. Each run requires a fresh fixture PDF. A full sweep clears old
+fixture logs and PDFs, including those from retired fixtures. A targeted run
+clears only the selected fixture's previous results.
+`test_infrastructure.py` also checks relative Markdown links and documentation
+paths in tracked sources, with exceptions for historical records and the
+privacy denylist.
 Retiring or renaming a doc therefore means updating its citations in code
 comments too.
 

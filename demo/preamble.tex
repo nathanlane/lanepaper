@@ -1,48 +1,11 @@
-% ==============================================================================
-% PREAMBLE.TEX - Curated Lanepaper Demo Configuration
-% ==============================================================================
-% 
-% This file provides the essential package loading and configuration for
-% the lanepaper typography package.
-%
-% Version: 3.0.0
-% Author: Nathan Lane
-% Date: 2026-08-31
-%
-% USAGE:
-%   \input{preamble.tex}
-%
-% DEPENDENCIES:
-%   - lanepaper.sty (core typography system)
-%   - references.bib (bibliography database)
-%   - Modern LaTeX distribution with biber backend
-%
-% COMPILATION:
-%   make build
-%
-% ==============================================================================
-
-% Compatibility definitions removed - using vanilla biblatex
-
-% ------------------------------------------------------------------------------
-% CORE TYPOGRAPHY SYSTEM AND DOCUMENT-OWNED PACKAGES
-% ------------------------------------------------------------------------------
-%% FIX: Load the renamed package by package name to match \ProvidesPackage.
+% Curated Lanepaper demo (document-owned dependencies).
 \usepackage{lanepaper}
 
-%% Issue #48 (ADR-0003): the document owns these document-level packages.
-%% Lanepaper configures only Hyperref link styling and longtable caption width
-%% if present. Order matters between hyperref and cleveref.
-%% The bibliography is the document's since #48. These are the options the
-%% package used to apply on its own; change them freely, that is the point.
-%% FIX (#86): The document loads csquotes before biblatex now that Lanepaper
-%% no longer supplies quotation-package dependencies.
-%% FIX (#102): Keep only document-owned packages used by this curated showcase.
+%% FIX (#86, ADR-0003): the document loads csquotes before its own biblatex.
 \usepackage{csquotes}
 \usepackage[
   backend=biber,
   style=authoryear,
-  natbib=true,
   sorting=nyt,
   maxcitenames=2,
   maxbibnames=99,
@@ -52,44 +15,11 @@
   url=true,
   isbn=false
 ]{biblatex}
+%% FIX: Preserve the name/year comma previously supplied by Natbib compatibility.
+\DeclareDelimFormat{nameyeardelim}{\addcomma\space}
 \usepackage[english]{babel}  % language and hyphenation patterns
 \usepackage{hyperref}    % PDF links and metadata; load late, before cleveref
 \usepackage{cleveref}    % cross-references; must follow hyperref
 
 % Load the bibliography database
 \addbibresource{references.bib}
-
-% ------------------------------------------------------------------------------
-% CUSTOM BIBLIOGRAPHY CONFIGURATION (Optional)
-% ------------------------------------------------------------------------------
-% Since #48 there is no escape hatch to need: this file loads biblatex with
-% whatever options it wants, above, and lanepaper never loads one.
-
-% No custom formatting - using vanilla biblatex for maximum compatibility
-
-% ------------------------------------------------------------------------------
-% DOCUMENT CONFIGURATION NOTES
-% ------------------------------------------------------------------------------
-%
-% This preamble gives the showcase the document-owned packages it actually uses:
-%
-% 1. PACKAGE TYPOGRAPHY
-%    - TeX Gyre Pagella text, newpxmath mathematics, and Inconsolata monospace
-%    - A 13.2pt spacing quantum and 16.32pt body baseline
-%
-% 2. STANDARD DOCUMENT STRUCTURE
-%    - Ordinary sectioning, lists, quotations, figures, and tables
-%    - Enhanced cross-referencing with cleveref
-%
-% 3. DOCUMENT OWNERSHIP
-%    - biblatex with Biber, English hyphenation, Hyperref, and cleveref
-%    - Citation style and other paper policy remain configurable here
-%
-% 4. PACKAGE BOUNDARY
-%    - Lanepaper supplies typography while the document supplies structure
-%
-% For detailed usage instructions, see:
-%   - API_REFERENCE.md (the retained package API)
-%   - CONTRIBUTING.md (development guidelines)
-%
-% ==============================================================================

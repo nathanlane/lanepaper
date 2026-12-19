@@ -6,6 +6,10 @@ All notable changes to the `lanepaper` package and repository are documented her
 
 ### 2026-12-19
 
+- **Maintenance cleanup (#137).** Keep only cited bibliography entries
+  and set the demo's author-year comma explicitly. Retire redundant smoke
+  fixtures and obsolete commentary. Require fresh fixture PDFs and clear
+  generated outputs from retired fixtures during full test runs.
 - **Default page number.** The centred footer follows changes to the text
   width within the document. The Package default also takes effect when an
   earlier `fancyhdr` definition of `plain` has never been selected.

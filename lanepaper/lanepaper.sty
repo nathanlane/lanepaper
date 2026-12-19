@@ -176,42 +176,15 @@
 \RequirePackage{lnplists}
 
 % ==============================================================================
-% II. PROFESSIONAL COLOR SYSTEM
+% II. FRONT-MATTER SMALL CAPS
 % ==============================================================================
-%
-% Implements Hochuli's principle: "Color should enhance, never compete with,
-% typography" through a restrained semantic hierarchy.
-%
-% DESIGN APPROACH:
-%   - Hierarchical grays for document structure
-%   - Professional blues for external references
-%   - Restraint: colour supports rather than replaces semantic structure
-%
-% REFERENCES:
-%   - Hochuli, J. (1987). Detail in Typography. Hyphen Press.
-%   - Stone, M. (2006). A Field Guide to Digital Color. A K Peters.
-%
-% ------------------------------------------------------------------------------
-
-% The palette lives in lnpcolors.sty and is private (#85, ADR-0006). xcolor
-% names are one flat global namespace, so the v2 bare names -- textblack,
-% linknavy, sectioncolor -- were exactly what a document or another package
-% would collide with. A document defines and applies its own colours instead.
-
-% RETAINED FRONT-MATTER SMALL CAPS (private)
-% v3 (issue #84) removed the generic public small-caps API (\refinedsc,
-% \elegantsc, \meta, \regsc, ...). Only the title-page small caps consumed by
-% the retained front matter survives; it is now private and visually unchanged.
+% The private colour palette lives in lnpcolors.sty (ADR-0006).
 %% FIX (#29): Small caps inherit the single +50 rule in lnpmicrotype; keeping
 %% the selection here prevents ordinary bold or lowercase text from tracking.
 \newcommand{\lnp@titlesc}[1]{%
   {\fontsize{11pt}{13pt}\selectfont\scshape\lsstyle #1}%
 }
 
-% Special-character, symbol, and emphasis helpers removed in v3 (issue #84);
-% standard LaTeX/amsmath and third-party ownership restored.
-%
-% Level 1 emphasis stays standard: use \emph, \textbf, \textit, \textsc.
 % ==============================================================================
 % III. MICRO-TYPOGRAPHY OPTIMIZATION
 % ==============================================================================
@@ -355,9 +328,6 @@
 
 %% FIX (#86): Remove the ornamental paragraph-break helper; documents state
 %% intentional spacing directly rather than selecting a package-owned shape.
-
-% Generic math-notation helpers removed in v3 (issue #84); documents define the
-% notation they need. Display-math typography is retained below in section XI.
 
 % ==============================================================================
 % VI. PROFESSIONAL CAPTION AND FLOAT SYSTEM
@@ -726,41 +696,11 @@
 % Footnote punctuation must be ordered manually (punctuation before footnote mark)
 % Ensures footnote marks appear after punctuation in correct position
 
-% ==============================================================================
-% IX. MODULAR SCALE TYPOGRAPHY SYSTEM
-% ==============================================================================
-%
-% Implements Tim Brown's modular scale methodology using the Perfect Fourth 
-% ratio (1.333) to create mathematically harmonious typographic hierarchy.
-% All sizing relationships derive from the 11pt base text size.
-%
-% MATHEMATICAL FOUNDATION:
-%   Base: 11pt (body text)
-%   Scale: Perfect Fourth ratio = 1.333
-%   Progression: 11pt → 14.7pt → 19.6pt (theoretical)
-%   Adjusted: 11pt → 12pt → 14pt → 18pt (visually optimized for LaTeX)
-%
-% HIERARCHY MAPPING:
-%   \section:        18pt (1.333³ from base)
-%   \subsection:     14pt (1.333¹ from base)  
-%   \subsubsection:  12pt (1.333^0.5 from base)
-%   \paragraph:      11.5pt (base + small caps enhancement)
-%   Body text:       11pt (base)
-%
-% REFERENCES:
-%   - Brown, T. (2018). Flexible Typographic Systems. A Book Apart.
-%   - Brown, T. (2011). More Meaningful Typography. A List Apart.
-%   - modularscale.com - Interactive modular scale calculator
-%
-% ------------------------------------------------------------------------------
-
-% Section formatting has been moved to lnpheadings.sty
-
 %% FIX (#86, ADR-0003): Appendix orchestration is document-owned. Lanepaper
 %% leaves the standard \appendix command and any document-selected package intact.
 
 % ==============================================================================
-% X. CORE FUNCTIONALITY AND INTEGRATION
+% IX. CORE FUNCTIONALITY AND INTEGRATION
 % ==============================================================================
 %
 % Final package loading and integration for essential functionality:
@@ -774,7 +714,6 @@
 %
 % HYPERREF CONFIGURATION:
 %   - Professional color scheme matching document palette
-%   - PDF metadata for academic publishing
 %   - Visible link formatting that matches the package palette
 %
 % REFERENCES:
@@ -863,7 +802,7 @@
 % Note: \sloppy removed for Overleaf compatibility
 
 % ==============================================================================
-% XI. MATHEMATICAL TYPOGRAPHY OPTIMIZATION
+% X. MATHEMATICAL TYPOGRAPHY OPTIMIZATION
 % ==============================================================================
 %
 % Implements sophisticated mathematical typography following Knuth's principles
@@ -932,23 +871,7 @@
 % Default border thickness for \fbox and \framebox
 \setlength{\fboxrule}{0.5pt}
 
-% THEOREM AND PROOF ENVIRONMENTS
-% Professional mathematical document structure
-% Note: Theorem styles require amsthm package which is loaded separately
-% The following would be used with amsthm:
-% \newtheoremstyle{pagellathm}%  % Name
-%   {13.2pt}%                     % Space above (1 quantum)
-%   {13.2pt}%                     % Space below (1 quantum)
-%   {\itshape}%                   % Body font
-%   {0pt}%                        % Indent amount
-%   {\bfseries}%                  % Theorem head font
-%   {.}%                          % Punctuation after theorem head
-%   {.5em}%                       % Space after theorem head
-%   {}%                           % Theorem head spec
-% \theoremstyle{pagellathm}
-
-% DISPLAY MATH CENTERING
-% Ensure equations respect the grid
+% DISPLAY MATH SPACING
 \g@addto@macro\normalsize{%
   \setlength{\abovedisplayskip}{1.5\lnp@gridunit plus 0.25\lnp@gridunit minus 0.25\lnp@gridunit}%
   \setlength{\belowdisplayskip}{1.5\lnp@gridunit plus 0.25\lnp@gridunit minus 0.25\lnp@gridunit}%
@@ -957,7 +880,7 @@
 }
 
 % ==============================================================================
-% XII. FINAL TYPOGRAPHY REFINEMENTS
+% XI. FINAL TYPOGRAPHY REFINEMENTS
 % ==============================================================================
 %
 % Final adjustments for optimal typography following Hochuli's attention to
@@ -1092,28 +1015,6 @@
   epis-te-mol-o-gy on-to-log-i-cal
   frame-work bench-mark
 }
-
-% ==============================================================================
-% FINAL MICRO-ADJUSTMENTS: THE PINNACLE OF TYPOGRAPHY
-% ==============================================================================
-% This section implements the most sophisticated micro-typography adjustments
-% for optical perfection, following the ultimate principles of Bringhurst,
-% Butterick, and Hochuli. Every detail has been refined for flawless output.
-%
-% Key optimizations:
-% - Perfect optical margin alignment through character protrusion
-% - Intelligent page break control with progressive penalties
-% - Complete widow/orphan elimination
-% - Systematic river prevention
-%
-% ------------------------------------------------------------------------------
-
-%% FIX: Active microtype setup moved to lnpmicrotype to avoid duplicated owners.
-
-% v3 (issue #84) removed the \pdf* emphasis/code bookmark wrappers (\pdfcode,
-% \pdfsc, \pdfemph, \pdfbf, \pdfit, \pdffilepath, \pdfvar). Bookmark strings
-% are hyperref's business: it already handles the standard commands, and a
-% document needing custom bookmark text uses hyperref's own \texorpdfstring.
 
 % ==============================================================================
 % PARAGRAPH OPTIMIZATION COMMANDS
@@ -1312,23 +1213,6 @@
 %   - Room for binding if needed
 
 
-% NOTE: Biblatex compatibility definitions moved to top of file
-% to ensure they're available before any package loading
-
-% ==============================================================================
-% END OF LANEPAPER.STY
-% ==============================================================================
-%
-% This completes the comprehensive academic typography system implementing
-% the combined principles of Butterick, Brown, and Hochuli for professional
-% academic document production.
-%
-% For usage instructions and examples, see:
-%   - API_REFERENCE.md (commands, systems, and typography standards)
-%   - main.tex (comprehensive usage demonstration)
-%
-% Author: Nathan Lane
-%
 % ==============================================================================
 % ROBUSTNESS (#55)
 % ==============================================================================

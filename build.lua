@@ -3,8 +3,8 @@
   Build configuration for the lanepaper package.
 
   l3build is adopted for PACKAGING ONLY: install, tag, ctan, upload. It is
-  deliberately not the test harness -- pytest is, and CI runs
-  `python3 -m pytest -q` unchanged. See
+  deliberately not the test harness. CI runs `make test`, which runs pytest
+  and then the shell fixture harness. See
   docs/adr/0002-l3build-for-packaging-pytest-for-tests.md for why log-diffing
   with `l3build check` is a poor fit for a package with this many third-party
   dependencies.
